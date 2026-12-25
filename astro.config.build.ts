@@ -6,6 +6,7 @@ import cloudflare from '@astrojs/cloudflare';
 export default defineConfig({
     integrations: teuriaIntegrations(),
     output: 'static',
+    session: false,
     image: {
         service: sharpImageService()
     },

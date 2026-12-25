@@ -4,9 +4,11 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev --config astro.config.dev.ts",
-    "start": "wrangler types && astro dev",
-    "build": "wrangler types && astro check && astro build --config astro.config.build.ts --remote",
-    "preview": "wrangler pages dev ./dist --port 5960",
+    "start": "wrangler types && astro dev --config astro.config.dev.ts",
+    "check": "astro check --config astro.config.build.ts",
+    "build": "astro build --config astro.config.build.ts",
+    "deploy": "cf deploy --prebuilt",
+    "preview": "astro preview --config astro.config.build.ts",
     "astro": "astro"
   },
   "dependencies": {
@@ -35,6 +37,7 @@
     "@iconify-json/vscode-icons": "^1.2.36",
     "@tailwindcss/vite": "^4.1.17",
     "@types/uuid": "^11.0.0",
+    "cf": "^1.4.0",
     "tailwindcss": "^4.1.17",
     "wrangler": "4"
   }
