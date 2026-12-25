@@ -17,12 +17,19 @@ async function ensureTables(db: D1Database) {
       "CREATE TABLE IF NOT EXISTS artwork_votes (artwork_id TEXT PRIMARY KEY, up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0)"
     ),
     db.prepare(
-      "CREATE TABLE IF NOT EXISTS artwork_comments (id TEXT PRIMARY KEY, artwork_id TEXT NOT NULL, author TEXT NOT NULL, body TEXT NOT NULL, up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)"
+      "CREATE TABLE IF NOT EXISTS artwork_comments (id TEXT PRIMARY KEY, artwork_id TEXT NOT NULL, author TEXT NOT NULL, body TEXT NOT NULL, up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)"
     ),
     db.prepare(
       "CREATE INDEX IF NOT EXISTS idx_artwork_comments_artwork_id ON artwork_comments (artwork_id, created_at DESC)"
     )
   ]);
+
+  const { results } = await db.prepare("PRAGMA table_info(artwork_comments)").all<{ name: string }>();
+  const cols = new Set((results ?? []).map((r) => r.name));
+  if (!cols.has("deleted")) {
+    await db.prepare("ALTER TABLE artwork_comments ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0").run();
+  }
+
   initialized = true;
 }
 
@@ -55,14 +62,37 @@ export const GET: APIRoute = async ({ url }) => {
 
   const { results } = await db
     .prepare(
-      "SELECT id, artwork_id AS artworkId, author, body, up, down, created_at AS createdAt FROM artwork_comments WHERE artwork_id = ?1 ORDER BY created_at DESC LIMIT 200"
+      "SELECT id, artwork_id AS artworkId, author, body, up, down, created_at AS createdAt, deleted FROM artwork_comments WHERE artwork_id = ?1 ORDER BY created_at DESC LIMIT 200"
     )
     .bind(artworkId)
-    .all();
+    .all<{
+      id: string;
+      artworkId: string;
+      author: string;
+      body: string;
+      up: number;
+      down: number;
+      createdAt: number;
+      deleted: number;
+    }>();
+
+  const comments = (results ?? []).map((row) => {
+    const isDeleted = Boolean(row.deleted);
+    return {
+      id: row.id,
+      artworkId: row.artworkId,
+      author: isDeleted ? "PHAN-SITE ADMIN" : row.author,
+      body: isDeleted ? "--DELETED BY ADMIN--" : row.body,
+      up: row.up,
+      down: row.down,
+      createdAt: row.createdAt,
+      deleted: isDeleted
+    };
+  });
 
   return json({
     votes: { up: voteRow?.up ?? 0, down: voteRow?.down ?? 0 },
-    comments: results ?? []
+    comments
   });
 };
 
@@ -97,14 +127,14 @@ export const POST: APIRoute = async ({ request }) => {
 
   await db
     .prepare(
-      "INSERT INTO artwork_comments (id, artwork_id, author, body, up, down, created_at) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5)"
+      "INSERT INTO artwork_comments (id, artwork_id, author, body, up, down, created_at, deleted) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, 0)"
     )
     .bind(id, artworkId, author, body, createdAt)
     .run();
 
   return json(
     {
-      comment: { id, artworkId, author, body, up: 0, down: 0, createdAt }
+      comment: { id, artworkId, author, body, up: 0, down: 0, createdAt, deleted: false }
     },
     201
   );
@@ -160,7 +190,7 @@ export const PATCH: APIRoute = async ({ request }) => {
 
   await db
     .prepare(
-      "UPDATE artwork_comments SET up = MAX(0, up + ?1), down = MAX(0, down + ?2) WHERE id = ?3"
+      "UPDATE artwork_comments SET up = MAX(0, up + ?1), down = MAX(0, down + ?2) WHERE id = ?3 AND deleted = 0"
     )
     .bind(upDelta, downDelta, id)
     .run();

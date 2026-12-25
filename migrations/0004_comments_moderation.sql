@@ -1,0 +1,1 @@
+ALTER TABLE artwork_comments ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
