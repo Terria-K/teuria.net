@@ -1,4 +1,5 @@
 ---
+import RequestTypeButton from "../../components/Commission/RequestTypeButton.astro";
 import Layout from "../../layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
 ---
@@ -9,36 +10,26 @@ import { Icon } from "astro-icon/components";
 
   <div class="font-sans mx-auto max-w-260 px-5 lg:px-10 space-y-10 py-20 pb-4">
     <form id="comform" class="grid gap-4">
-      <p class="text-white font-bold text-2xl">Contact</p>
-
-      <label>
-        <p>Platform: <span class="text-red-400">*</span></p>
-
-        <select name="platform" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Email">
-          <option class="bg-midnight-light" value="Email">Email</option>
-          <option class="bg-midnight-light" value="Discord">Discord</option>
-        </select>
-      </label>
-
-      <label>
-        <p class="hidden discord">Discord: <span class="text-red-400">*</span></p>
-        <p class="hidden email">Email: <span class="text-red-400">*</span></p>
-        <input name="contactname" type="text"/>
-        <p class="text-gray-400">If you're on Discord, please make yourself available for me to able to contact you, or join in my Discord Server in the icon below.</p>
-      </label>
-
-      <label>
-        <p>Payment Method: <span class="text-red-400">*</span></p>
-        <p class="text-gray-400">Minimum of $10</p>
-
-        <select name="payment" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Paypal">
-          <option class="bg-midnight-light" value="Paypal">Paypal</option>
-          <option class="bg-midnight-light" value="Kofi">Kofi (+$1.50)</option>
-          <option class="bg-midnight-light" value="GCASH">GCASH (&#x20B1 600.00)</option>
-        </select>
-      </label>
-
       <p class="text-white font-bold text-2xl">Request</p>
+
+      <div class="flex gap-2 justify-center">
+        <RequestTypeButton>
+          Artwork
+        </RequestTypeButton>
+
+        <RequestTypeButton>
+          Website
+        </RequestTypeButton>
+
+        <RequestTypeButton>
+          Software
+        </RequestTypeButton>
+
+        <RequestTypeButton>
+          Modding
+        </RequestTypeButton>
+      </div>
+
 
       <label>
         <p>Art Title: <span class="text-red-400">*</span></p>
@@ -75,9 +66,38 @@ import { Icon } from "astro-icon/components";
       </label>
 
       <p class="text-gray-300 text-lg">
-        Prices of each art is minimum of $10 and you can go beyond that if you want to support me more as an artist. <br/>
+        Prices of each art is minimum of $30.<br/>
         You may only pay for the art once it is finished to have a preview of what it looks like before paying for it.
       </p>
+
+      <p class="text-white font-bold text-2xl">Contact</p>
+
+      <label>
+        <p>Platform: <span class="text-red-400">*</span></p>
+
+        <select name="platform" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Email">
+          <option class="bg-midnight-light" value="Email">Email</option>
+          <option class="bg-midnight-light" value="Discord">Discord</option>
+        </select>
+      </label>
+
+      <label>
+        <p class="hidden discord">Discord: <span class="text-red-400">*</span></p>
+        <p class="hidden email">Email: <span class="text-red-400">*</span></p>
+        <input name="contactname" type="text"/>
+        <p class="text-gray-400">If you're on Discord, please make yourself available for me to able to contact you, or join in my Discord Server in the icon below.</p>
+      </label>
+
+      <label>
+        <p>Payment Method: <span class="text-red-400">*</span></p>
+        <p class="text-gray-400">Minimum of $50</p>
+
+        <select name="payment" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Paypal">
+          <option class="bg-midnight-light" value="Paypal">Paypal</option>
+          <option class="bg-midnight-light" value="Kofi">Kofi (+$1.50)</option>
+          <option class="bg-midnight-light" value="GCASH">GCASH (&#x20B1 600.00)</option>
+        </select>
+      </label>
 
       <div id="turnstile"></div>
       <div id="btn-container">

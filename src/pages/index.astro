@@ -5,7 +5,6 @@ import Art from '../components/Arts/Art.astro';
 import { Image } from 'astro:assets';
 
 import dear_albireo from "../assets/webp_arts/2024/12-31-2024|Dear_Albireo.png.webp";
-import AboutMe from '../components/AboutMe.astro';
 import MetaImage from '../components/MetaImage.astro';
 import Button from '../components/Button/Button.astro';
 ---
@@ -17,12 +16,12 @@ import Button from '../components/Button/Button.astro';
           There are also blogs that will be posted in the blog here." slot="head"/>
 
   <section class="w-full text-white">
-    <article class="relative h-[100vh] bg-black/20">
+    <article class="relative h-screen bg-black/20">
       <div class="w-full h-full absolute object-cover inset-0 z-[-1]">
         <Image class="w-full h-full object-cover select-none" src={dear_albireo} alt="banner" draggable="false" loading="eager"/>
       </div>
 
-      <div class="flex mx-auto max-w-[96rem] h-full items-center justify-center md:justify-start">
+      <div class="flex mx-auto max-w-384 h-full items-center justify-center md:justify-start">
         <div class="grid gap-6 px-4">
           <p class="text-center font-deca font-extrabold text-2xl md:text-5xl">
             Welcome, I am Teuria!
@@ -45,9 +44,23 @@ import Button from '../components/Button/Button.astro';
     </article>
   </section>
 
-  <header class="mx-auto max-w-[96rem] px-5 lg:px-10 space-y-4 pb-4 mt-20">
+  <header class="mx-auto max-w-384 px-5 lg:px-10 space-y-4 pb-4 mt-20">
     <span class="grid lg:grid-cols-2">
-      <AboutMe/>
+      <section class="text-white" id="about-me">
+        <div class="p-4 flex gap-4 flex-col items-center md:items-start">
+          <div class="z-10">
+            <a href="#about-me" class="font-bold text-3xl">About Me</a>
+          </div>
+          <article>
+            <p class="text-xl font-sans text-center md:text-left">Hello, I am Teuria! also known as Terria. I am second year college student, and
+            I make arts and games whenever I feel like it.
+            I am known as a C# programmer, and has huge project such as FortRise, a mod loader for TowerFall.
+            I also have a lot of experiences in arts and I do had a lot of them. 
+            </p>
+          </article>
+        </div>
+      </section>
+
       <Skills/>
     </span>
     <Art/>

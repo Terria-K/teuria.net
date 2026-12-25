@@ -1,4 +1,11 @@
 ---
+type Props = {
+  style: {
+    backgroundColor?: string
+  },
+  tabindex: string | number
+}
+
 const props = Astro.props;
 props.style.backgroundColor = undefined;
 props.tabindex = '-1';
