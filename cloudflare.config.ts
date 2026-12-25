@@ -14,7 +14,8 @@ export default defineConfig({
         name: "teuria-db"
       }),
       TURNSTILE_KEY: bindings.secret(),
-      SPICA: bindings.secret()
+      SPICA: bindings.secret(),
+      COMMISSIONS_TOKEN: bindings.secret()
     }
   }
 });

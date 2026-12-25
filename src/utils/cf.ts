@@ -3,6 +3,7 @@ export type TeuriaEnv = {
   TeuriaDB?: D1Database;
   TURNSTILE_KEY?: string;
   SPICA?: string;
+  COMMISSIONS_TOKEN?: string;
 };
 
 export async function getCfEnv(): Promise<TeuriaEnv | undefined> {
