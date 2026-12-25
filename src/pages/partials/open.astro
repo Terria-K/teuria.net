@@ -14,7 +14,7 @@ const closed: boolean = !kv ? true : (await kv.get("enabled")) !== "true";
     id="btn-submit"
     data-closed={closed ? "true" : "false"}
     type="submit"
-    value={closed ? "Sorry, Commissions Closed" : "Send Calling Card"}
+    value={closed ? "Sorry, Commissions Closed" : "Send Commission Card"}
     title={closed ? "Commission is currently closed" : undefined}
   />
 </div>

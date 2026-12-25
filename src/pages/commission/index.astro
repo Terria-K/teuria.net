@@ -32,7 +32,7 @@ import { Icon } from "astro-icon/components";
         <button type="button" data-cat="Website" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
           <div class="flex items-center justify-between mb-2">
             <Icon name="ph:globe-bold" class="w-5 h-5" />
-            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $35</span>
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">$3/hr</span>
           </div>
           <div class="font-p5 uppercase text-2xl tracking-wide">Website</div>
           <div class="text-xs opacity-90 mt-0.5">Astro, Svelte, React, portfolios</div>
@@ -41,7 +41,7 @@ import { Icon } from "astro-icon/components";
         <button type="button" data-cat="Modding" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
           <div class="flex items-center justify-between mb-2">
             <Icon name="ph:game-controller-bold" class="w-5 h-5" />
-            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $25</span>
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">$3/hr</span>
           </div>
           <div class="font-p5 uppercase text-2xl tracking-wide">Modding</div>
           <div class="text-xs opacity-90 mt-0.5">TowerFall, C# mods</div>
@@ -50,7 +50,7 @@ import { Icon } from "astro-icon/components";
         <button type="button" data-cat="Software" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
           <div class="flex items-center justify-between mb-2">
             <Icon name="ph:cpu-bold" class="w-5 h-5" />
-            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $30</span>
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">$5/hr</span>
           </div>
           <div class="font-p5 uppercase text-2xl tracking-wide">Software</div>
           <div class="text-xs opacity-90 mt-0.5">CLI tools, .NET/Zig utilities, libs</div>
@@ -348,7 +348,7 @@ import { Icon } from "astro-icon/components";
             </div>
 
             <div class="text-xs font-mono font-bold text-void leading-relaxed">
-              Pay only after previewing completed work. Tips beyond the minimum are always appreciated!
+              Tips beyond the minimum are always appreciated!
             </div>
           </div>
         </aside>
@@ -571,7 +571,7 @@ import { Icon } from "astro-icon/components";
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        result.textContent = "Transmitting Calling Card...";
+        result.textContent = "Transmitting Commission Card...";
 
         const res = await fetch("/api/request", {
           method: "POST",
