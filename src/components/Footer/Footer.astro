@@ -1,35 +1,83 @@
 ---
-import { Image } from "astro:assets"
-import IconFooter from "./IconFooter.astro"
-import terria from "../../assets/Terria.png"
-import { Icon } from "astro-icon/components"
+import { Image } from "astro:assets";
+import terria from "../../assets/Terria.png";
+import { Icon } from "astro-icon/components";
 ---
 
-<footer class="w-full bg-midnight text-white text-lg p-4 py-10 flex flex-col items-center justify-center gap-4 font-deca">
-  <div class="text-sm md:text-base text-gray-400 text-center">Found an issue with the website? <a href="https://github.com/Terria-K/terria-k.github.io/tree/master/src" class="text-cyan-400 underline" target="_blank">Fix it on Github</a></div>
+<footer class="relative z-10 mt-16 bg-void/80 border-t-4 border-cosmic">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col items-center gap-5 text-center">
+    <div class="flex flex-wrap justify-center gap-3">
+      <a
+        href="https://discord.gg/5sg7jVdhVW"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-1.5 bg-cosmos border-2 border-white hover:bg-cosmic hover:text-void text-xs font-mono font-bold text-white inline-flex items-center gap-1.5 transition-colors"
+      >
+        <Icon class="w-4 h-4 text-solar" name="simple-icons:discord" />
+      </a>
+      <a
+        href="https://github.com/Terria-K"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-1.5 bg-cosmos border-2 border-white hover:bg-cosmic hover:text-void text-xs font-mono font-bold text-white inline-flex items-center gap-1.5 transition-colors"
+      >
+        <Icon class="w-4 h-4 text-solar" name="simple-icons:github" />
+      </a>
+      <a
+        href="https://www.youtube.com/@Terria-K/featured"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-1.5 bg-cosmos border-2 border-white hover:bg-cosmic hover:text-void text-xs font-mono font-bold text-white inline-flex items-center gap-1.5 transition-colors"
+      >
+        <Icon class="w-4 h-4 text-cosmic-hover" name="simple-icons:youtube" />
+      </a>
+      <a
+        href="https://x.com/Teuriamon"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-1.5 bg-cosmos border-2 border-white hover:bg-cosmic hover:text-void text-xs font-mono font-bold text-white inline-flex items-center gap-1.5 transition-colors"
+      >
+        <Icon class="w-4 h-4 text-solar" name="simple-icons:x" />
+      </a>
+      <a
+        href="https://ko-fi.com/terriakatsura"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-1.5 bg-gold text-void font-extrabold border-2 border-white text-xs font-mono inline-flex items-center gap-1.5 hover:bg-white transition-colors"
+      >
+        <Icon class="w-4 h-4" name="simple-icons:kofi" /> Buy me a Ko-fi
+      </a>
+    </div>
 
-  <div class="flex gap-3 items-center text-gray-400">
-    <IconFooter icon="discord" link="https://discord.gg/5sg7jVdhVW"/>
-    <IconFooter icon="github" link="https://github.com/Terria-K"/>
-    <IconFooter icon="youtube" link="https://www.youtube.com/@Terria-K/featured"/>
-    <IconFooter icon="x" link="https://x.com/Teuriamon"/>
-  </div>
+    <div class="flex flex-wrap justify-center gap-4 text-xs font-mono font-bold uppercase text-slate-300">
+      <a href="/" class="hover:text-cosmic-hover">Home</a>
+      <span class="text-cosmic">/</span>
+      <a href="/arts" class="hover:text-cosmic-hover">Arts</a>
+      <span class="text-cosmic">/</span>
+      <a href="/projects" class="hover:text-cosmic-hover">Projects</a>
+      <span class="text-cosmic">/</span>
+      <a href="/posts" class="hover:text-cosmic-hover">Blogs</a>
+      <span class="text-cosmic">/</span>
+      <a href="/commission" class="hover:text-cosmic-hover">Commission</a>
+      <span class="text-cosmic">/</span>
+      <a href="/posts/tags" class="hover:text-cosmic-hover">Tags</a>
+      <span class="text-cosmic">/</span>
+      <a href="/subscribe/posts/rss.xml" class="hover:text-gold">RSS</a>
+    </div>
 
-
-  <div class="text-base flex gap-1 text-gray-400">
-    <a href="/posts">Blogs</a>|<a href="/arts">Arts</a>|<a href="/projects">Projects</a>|<a href="/commission">Commission</a>|<a href="/posts/tags">Tags</a>
-  </div>
-
-
-  <div>
-    <p class="w-full font-bold text-gray-200 gap-1 text-center">
-      BUY ME A <a target="_blank" href="https://ko-fi.com/terriakatsura" class="text-cyan-400 underline">Ko-fi</a> <Icon class="inline w-6 h-6" name="simple-icons:kofi"/>
-    </p>
-  </div>
-
-
-  <div class="flex gap-3 items-center">
-    <Image class="w-10 h-10 rounded-full" src={terria} alt="terria"/>
-    <p class="text-gray-400 select-none text-sm">Copyright &copy 2026 Terria Katsura</p>
+    <div class="flex items-center gap-3 pt-2">
+      <Image class="w-9 h-9 border-2 border-white object-cover" src={terria} alt="Terria Katsura" />
+      <p class="text-xs font-mono text-slate-300">
+        Copyright &copy; 2026 Terria Katsura &bull;
+        <a
+          href="https://github.com/Terria-K/terria-k.github.io/tree/master/src"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-solar underline hover:text-cosmic"
+        >
+          Source on GitHub
+        </a>
+      </p>
+    </div>
   </div>
 </footer>

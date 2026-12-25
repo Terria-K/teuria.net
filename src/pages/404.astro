@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 
 const notFound = (await getCollection("404"))[0];
-const rendered = await notFound.render();
+const Content = notFound ? (await render(notFound)).Content : null;
 
 import fs from "path";
 import Link from "../components/Markdown/Link.astro";
@@ -17,108 +17,93 @@ import Filesystem from "../components/Filesystem/Filesystem.astro";
 import For from "../components/ControlFlow/For.astro";
 import { getPosts } from "../utils/posts";
 
-export const components = { a: Link, h1: Header, code: Code, pre: Pre, Tab: Tab, Accordion: Accordion }
-const Content = rendered.Content;
+export const components = { a: Link, h1: Header, code: Code, pre: Pre, Tab, Accordion };
 
 const blogs = await getPosts();
-
-const slugs = blogs.map(x => x.slug);
-const uniqueTags = [...new Set(blogs.map((post) => post.data.tags).filter(x => x).flat())];
-
+const slugs = blogs.map((x) => x.id.replace(/\.mdx?$/, ""));
+const uniqueTags = [...new Set(blogs.map((post) => post.data.tags).filter((x) => x).flat())];
 const projects = await getCollection("projects");
+const gameSlugs = projects.map((x) => x.id.replace(/\.mdx?$/, ""));
 
-const gameSlugs = projects.map(x => x.slug);
-type ArtMeta = {
-  name: string
-};
-
-const pictures: string[] = Object.keys(import.meta.glob("/src/assets/webp_arts/**/*.webp"))
-const artYears = ["2024", "2023", "2022", "2021", "2020", "2019"];
+type ArtMeta = { name: string };
+const pictures: string[] = Object.keys(import.meta.glob("/src/assets/webp_arts/**/*.webp"));
+const artYears = ["2024", "2023", "2022", "2021", "2020"];
 const picturesByYear: Record<string, ArtMeta[]> = {};
 
-artYears.forEach(x => {
+artYears.forEach((x) => {
   picturesByYear[x] = [];
-  pictures.forEach(picture => {
+  pictures.forEach((picture) => {
     if (picture.includes(x)) {
       const baseName = fs.basename(picture);
       const dateName = baseName.split('.')[0];
-      let name = dateName.substring(11).replaceAll("_", " ");
-      picturesByYear[x].push({
-        name: name
-      });
+      const name = dateName.substring(11).replaceAll("_", " ");
+      picturesByYear[x].push({ name });
     }
-  })
+  });
 });
 ---
 
 <Layout>
-  <header class="mx-auto max-w-160 px-5 lg:px-10 space-y-4 pb-4">
-    <h2 class="text-4xl text-center font-bold py-8 font-deca">404 PAGE NOT FOUND!</h2>
-    <Content {components}/>
-    <h2 class="text-4xl text-center font-bold py-8 font-deca">This is the only pages that exists in this website.</h2>
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-12 space-y-6 text-white">
+    <div class="bg-cosmos border-2 border-white p-6 shadow-[6px_6px_0_#ff7100] text-center space-y-4">
+      <h1 data-p5-ransom data-p5-shadow="orange" class="text-4xl sm:text-5xl font-black">
+        404 LOST IN ORBIT
+      </h1>
+      <div class="text-slate-300 space-y-2">
+        {Content && <Content {components} />}
+      </div>
+    </div>
 
-    <CardPage title="Home" icon="ph:house-fill" url="/">
-      <Fragment slot="description">
-        The homepage of this website.
-      </Fragment>
-    </CardPage>
-    <CardPage title="Arts" icon="ph:paint-brush-fill" url="/arts" hasDerivedPages>
-      <Fragment slot="description">
-        Contains a list of arts that Teuria drew.
-      </Fragment>
-
-      <Filesystem title="arts">
-        <Link href="/arts">index</Link>
-        <For of={artYears}>
-          {(y) => {
-            const pictures = picturesByYear[y];
-            return (
-              <Filesystem title={y}>
-                <Link href={"/arts/" + y}>index</Link>
-                <For of={pictures}>
-                  {x => <Link href={`/arts/${y}/${x.name}`}>{x.name}</Link>}
-                </For>
-              </Filesystem>)
-          }}
-        </For>
-      </Filesystem>
-    </CardPage>
-    <CardPage title="Blogs" icon="ph:newspaper-clipping-fill" url="/posts" hasDerivedPages>
-      <Fragment slot="description">
-        Teuria's story sharing.
-      </Fragment>
-
-      <Filesystem title="posts">
-        <Link href="/posts">index</Link>
-        <For of={slugs}>
-          {x => <Link href={"/posts/" + x}>{x}</Link>}
-        </For>
-        <Filesystem title="tags">
-          <Link href="/posts/tags">index</Link>
-          <For of={uniqueTags}>
-            {x => <Link href={"/posts/tags/" + x}>{x}</Link>}
+    <div class="space-y-4">
+      <CardPage title="Home" icon="ph:house-fill" url="/">
+        <Fragment slot="description">The homepage of this website.</Fragment>
+      </CardPage>
+      <CardPage title="Arts" icon="ph:paint-brush-fill" url="/arts" hasDerivedPages>
+        <Fragment slot="description">Contains a list of arts that Teuria drew.</Fragment>
+        <Filesystem title="arts">
+          <Link href="/arts">index</Link>
+          <For of={artYears}>
+            {(y) => {
+              const yearPics = picturesByYear[y];
+              return (
+                <Filesystem title={y}>
+                  <Link href={"/arts/" + y}>index</Link>
+                  <For of={yearPics}>
+                    {(x) => <Link href={`/arts/${y}/${x.name}`}>{x.name}</Link>}
+                  </For>
+                </Filesystem>
+              );
+            }}
           </For>
         </Filesystem>
-      </Filesystem>
-
-    </CardPage>
-    <CardPage title="Projects" icon="ph:game-controller-fill" url="/projects" hasDerivedPages>
-      <Fragment slot="description">
-        Games that are developed by Teuria.
-      </Fragment>
-
-      <Filesystem title="projects">
-        <Link href="/projects">index</Link>
-        <For of={gameSlugs}>
-          {x => <Link href={"/projects/" + x}>{x}</Link>}
-        </For>
-      </Filesystem>
-    </CardPage>
-    <CardPage title="Commission" icon="ph:money-wavy-fill" url="/commission">
-      <Fragment slot="description">
-        A pay for an art request website.
-      </Fragment>   
-    </CardPage>
-  </header>
-
+      </CardPage>
+      <CardPage title="Blogs" icon="ph:newspaper-clipping-fill" url="/posts" hasDerivedPages>
+        <Fragment slot="description">Teuria's story sharing and devlogs.</Fragment>
+        <Filesystem title="posts">
+          <Link href="/posts">index</Link>
+          <For of={slugs}>
+            {(x) => <Link href={"/posts/" + x}>{x}</Link>}
+          </For>
+          <Filesystem title="tags">
+            <Link href="/posts/tags">index</Link>
+            <For of={uniqueTags}>
+              {(x) => <Link href={"/posts/tags/" + x}>{x}</Link>}
+            </For>
+          </Filesystem>
+        </Filesystem>
+      </CardPage>
+      <CardPage title="Projects" icon="ph:game-controller-fill" url="/projects" hasDerivedPages>
+        <Fragment slot="description">Games and mods developed by Teuria.</Fragment>
+        <Filesystem title="projects">
+          <Link href="/projects">index</Link>
+          <For of={gameSlugs}>
+            {(x) => <Link href={"/projects/" + x}>{x}</Link>}
+          </For>
+        </Filesystem>
+      </CardPage>
+      <CardPage title="Commission" icon="ph:money-wavy-fill" url="/commission">
+        <Fragment slot="description">Send a Calling Card for Art, Website, Modding, or Software.</Fragment>
+      </CardPage>
+    </div>
+  </main>
 </Layout>

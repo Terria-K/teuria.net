@@ -1,16 +1,16 @@
 ---
 type Props = {
   style: {
-    backgroundColor?: string
-  },
-  tabindex: string | number
-}
+    backgroundColor?: string;
+  };
+  tabindex: string | number;
+};
 
 const props = Astro.props;
 props.style.backgroundColor = undefined;
 props.tabindex = '-1';
 ---
 
-<div class="overflow-x-auto w-full border-gray-700 border-2">
-  <pre class="bg-midnight p-2 overflow-x-auto text-sm lg:text-md" {...props}><slot/></pre>
+<div class="overflow-x-auto w-full border-2 border-white shadow-[4px_4px_0_#29c5ff] bg-void my-4">
+  <pre class="bg-void p-4 overflow-x-auto text-xs sm:text-sm" {...props}><slot /></pre>
 </div>

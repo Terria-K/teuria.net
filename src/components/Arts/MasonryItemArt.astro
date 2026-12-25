@@ -1,33 +1,44 @@
 ---
 import { Image } from "astro:assets";
+
 interface Props {
-    src: ImageMetadata,
-    year: string,
-    artworkName: string,
-    loadType: "eager" | "lazy"
+  src: ImageMetadata;
+  year: string;
+  artworkName: string;
+  loadType: "eager" | "lazy";
 }
 
-const { src, year, artworkName, loadType} = Astro.props;
+const { src, year, artworkName, loadType } = Astro.props;
 ---
 
-<a class="relative hover:[&_p]:opacity-100 duration-300" href={`/arts/${year}/${artworkName}`}>
-  <div class="relative inset-0 z-[-1]">
+<article
+  data-art-card
+  data-art-title={artworkName.toLowerCase()}
+  class="bg-void border-2 border-white hover:border-cosmic transition-all duration-200 group overflow-hidden p5-shadow-black hover:shadow-[6px_6px_0_#29c5ff]"
+>
+  <a
+    href={`/arts/${year}/${artworkName}`}
+    class="relative block w-full overflow-hidden bg-void focus:outline-none"
+  >
     <Image
-    class="object-cover"
-    src={src}
-    alt={artworkName}
-    loading={loadType}
+      class="w-full h-auto block group-hover:scale-[1.03] transition-transform duration-300"
+      src={src}
+      alt={artworkName}
+      loading={loadType}
     />
-  </div>
 
-  <p class="opacity-0 absolute bottom-2 left-2 font-bold duration-300">{artworkName}</p>
-</a>
+    <div
+      class="absolute inset-0 bg-void/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3 sm:p-4"
+    >
+      <div>
+        <p class="font-p5 tracking-wide text-base sm:text-lg text-white uppercase leading-tight">
+          {artworkName}
+        </p>
+      </div>
+    </div>
 
-<style>
-  a {
-    background-color: transparent;
-  }
-  a:hover {
-    background-color: rgba(0, 0, 0, 0.5);
-  }
-</style>
+    <span class="absolute top-2 left-2 bg-cosmic border-2 border-white px-2 py-0.5 font-mono text-[10px] font-extrabold text-void -skew-x-12">
+      <span class="inline-block skew-x-12">{year}</span>
+    </span>
+  </a>
+</article>

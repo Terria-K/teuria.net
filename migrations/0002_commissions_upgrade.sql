@@ -1,0 +1,5 @@
+ALTER TABLE commissions ADD COLUMN category TEXT NOT NULL DEFAULT 'Art';
+ALTER TABLE commissions ADD COLUMN additional_description TEXT NOT NULL DEFAULT '';
+ALTER TABLE commissions ADD COLUMN tags TEXT NOT NULL DEFAULT '';
+ALTER TABLE commissions ADD COLUMN specs TEXT NOT NULL DEFAULT '';
+ALTER TABLE commissions ADD COLUMN created_at INTEGER;

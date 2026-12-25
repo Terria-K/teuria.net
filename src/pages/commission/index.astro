@@ -1,183 +1,637 @@
 ---
-import RequestTypeButton from "../../components/Commission/RequestTypeButton.astro";
 import Layout from "../../layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
 ---
 
-
 <Layout>
   <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" is:inline></script>
 
-  <div class="font-sans mx-auto max-w-260 px-5 lg:px-10 space-y-10 py-20 pb-4">
-    <form id="comform" class="grid gap-4">
-      <p class="text-white font-bold text-2xl">Request</p>
-
-      <div class="flex gap-2 justify-center">
-        <RequestTypeButton>
-          Artwork
-        </RequestTypeButton>
-
-        <RequestTypeButton>
-          Website
-        </RequestTypeButton>
-
-        <RequestTypeButton>
-          Software
-        </RequestTypeButton>
-
-        <RequestTypeButton>
-          Modding
-        </RequestTypeButton>
-      </div>
-
-
-      <label>
-        <p>Art Title: <span class="text-red-400">*</span></p>
-        <input name="title" type="text" />
-      </label>
-
-      <label>
-        <p>Details: <span class="text-red-400">*</span></p>
-        <textarea class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" name="description" rows="5" cols="30"></textarea>
-      </label>
-      <label class="size-mode">
-        <p>Size: <span class="text-red-400">*</span></p>
-        <p class="text-gray-400">Landscape mode is recommended as Teuria is a Landscape artist, but feel free to use whatever you want.</p>
-
-        <select name="size" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Landscape">
-          <option class="bg-midnight-light" value="Landscape">Landscape</option>
-          <option class="bg-midnight-light" value="Portrait">Portrait</option>
-          <option class="bg-midnight-light" value="Custom">Custom</option>
-        </select>
-
-        <div class="hidden custom-size">
-          <p class="text-gray-400">Please fill up the width and height for the size of the art. (pixel)</p>
-          <p>Width: <span class="text-red-400">*</span></p>
-          <input name="width" type="number" placeholder="512"/>
-          <p>Height: <span class="text-red-400">*</span></p>
-          <input name="height" type="number" placeholder="512"/>
+  <section id="view-commission" class="overflow-x-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-white">
+      <div class="pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block bg-cosmic text-void border-2 border-white font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-black">
+            <span class="skew-x-12 inline-block">REQUESTS // COMMISSIONS OPEN</span>
+          </span>
+          <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading-orange">
+            TAKE YOUR COMMISSION
+          </h1>
         </div>
-      </label>
-
-      <label>
-        References or Idea:
-        <p class="text-gray-500 text-sm">You can put a links for references or idea to have a clear idea of what you want.</p>
-        <textarea class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" name="reference" rows="2" cols="30"></textarea>
-      </label>
-
-      <p class="text-gray-300 text-lg">
-        Prices of each art is minimum of $30.<br/>
-        You may only pay for the art once it is finished to have a preview of what it looks like before paying for it.
-      </p>
-
-      <p class="text-white font-bold text-2xl">Contact</p>
-
-      <label>
-        <p>Platform: <span class="text-red-400">*</span></p>
-
-        <select name="platform" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Email">
-          <option class="bg-midnight-light" value="Email">Email</option>
-          <option class="bg-midnight-light" value="Discord">Discord</option>
-        </select>
-      </label>
-
-      <label>
-        <p class="hidden discord">Discord: <span class="text-red-400">*</span></p>
-        <p class="hidden email">Email: <span class="text-red-400">*</span></p>
-        <input name="contactname" type="text"/>
-        <p class="text-gray-400">If you're on Discord, please make yourself available for me to able to contact you, or join in my Discord Server in the icon below.</p>
-      </label>
-
-      <label>
-        <p>Payment Method: <span class="text-red-400">*</span></p>
-        <p class="text-gray-400">Minimum of $50</p>
-
-        <select name="payment" class="py-2 px-2 bg-transparent rounded-sm border-2 border-midnight-light" value="Paypal">
-          <option class="bg-midnight-light" value="Paypal">Paypal</option>
-          <option class="bg-midnight-light" value="Kofi">Kofi (+$1.50)</option>
-          <option class="bg-midnight-light" value="GCASH">GCASH (&#x20B1 600.00)</option>
-        </select>
-      </label>
-
-      <div id="turnstile"></div>
-      <div id="btn-container">
-        <Icon class="w-16 h-16" name="svg-spinners:tadpole"/>
       </div>
-      <p id="result"></p>
-    </form>
-  </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="commission-type-cards" role="radiogroup" aria-label="Commission Category">
+        <button type="button" data-cat="Art" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <Icon name="ph:palette-bold" class="w-5 h-5" />
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $10</span>
+          </div>
+          <div class="font-p5 uppercase text-2xl tracking-wide">Art</div>
+          <div class="text-xs opacity-90 mt-0.5">Landscapes, wallpapers, pixel art</div>
+        </button>
+
+        <button type="button" data-cat="Website" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <Icon name="ph:globe-bold" class="w-5 h-5" />
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $35</span>
+          </div>
+          <div class="font-p5 uppercase text-2xl tracking-wide">Website</div>
+          <div class="text-xs opacity-90 mt-0.5">Astro, Svelte, React, portfolios</div>
+        </button>
+
+        <button type="button" data-cat="Modding" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <Icon name="ph:game-controller-bold" class="w-5 h-5" />
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $25</span>
+          </div>
+          <div class="font-p5 uppercase text-2xl tracking-wide">Modding</div>
+          <div class="text-xs opacity-90 mt-0.5">TowerFall, C# mods</div>
+        </button>
+
+        <button type="button" data-cat="Software" class="comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 cursor-pointer transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <Icon name="ph:cpu-bold" class="w-5 h-5" />
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 bg-void text-white border border-white">MIN $30</span>
+          </div>
+          <div class="font-p5 uppercase text-2xl tracking-wide">Software</div>
+          <div class="text-xs opacity-90 mt-0.5">CLI tools, .NET/Zig utilities, libs</div>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-start min-w-0">
+        <form
+          id="comform"
+          class="lg:col-span-8 min-w-0 w-full bg-cosmos border-4 border-white p-4 sm:p-6 space-y-6 p5-shadow-blue box-border"
+        >
+          <input type="hidden" name="category" id="category-input" value="Art" />
+          <input type="hidden" name="tags" id="tags-input" value="" />
+
+          <div class="space-y-4">
+            <div class="flex items-center gap-2.5 border-b-2 border-starline pb-2">
+              <span class="bg-cosmic text-void border border-white font-p5 text-sm px-2.5 py-0.5 -skew-x-12">01</span>
+              <h2 class="font-p5 text-xl uppercase tracking-wider text-white">CONTACT &amp; PAYMENT</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <div class="min-w-0 w-full">
+                <label for="field-platform" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Platform <span class="text-cosmic-hover">*</span>
+                </label>
+                <select id="field-platform" name="platform" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                  <option value="Email">Email</option>
+                  <option value="Discord">Discord</option>
+                  <option value="X">X / Twitter</option>
+                </select>
+              </div>
+
+              <div class="min-w-0 w-full">
+                <label for="field-contact" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  <span id="contact-label">Email Address</span> <span class="text-cosmic-hover">*</span>
+                </label>
+                <input
+                  id="field-contact"
+                  name="contactname"
+                  type="text"
+                  required
+                  placeholder="you@example.com"
+                  class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cosmic"
+                />
+              </div>
+            </div>
+            <p class="text-xs text-slate-400">
+              If you're on Discord, please make yourself available for DMs or join my Discord Server from the footer.
+            </p>
+
+            <div>
+              <label for="field-payment" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                Payment Method <span class="text-cosmic-hover">*</span>
+              </label>
+              <select id="field-payment" name="payment" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                <option value="Paypal">PayPal</option>
+                <option value="Kofi">Ko-fi (+$1.50)</option>
+                <option value="GCASH">GCash (&#x20B1;600.00+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center gap-2.5 border-b-2 border-starline pb-2">
+              <span class="bg-solar text-void border border-void font-p5 text-sm px-2.5 py-0.5 -skew-x-12">02</span>
+              <h2 class="font-p5 text-xl uppercase tracking-wider text-white">SCOPE</h2>
+            </div>
+
+            <div>
+              <label for="field-title" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                <span id="title-label">Art Title</span> <span class="text-cosmic-hover">*</span>
+              </label>
+              <input
+                id="field-title"
+                name="title"
+                type="text"
+                required
+                placeholder="e.g. Starlit Horizon Wallpaper"
+                class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cosmic"
+              />
+            </div>
+
+            <div data-spec-panel="Art" class="spec-panel space-y-3">
+              <div>
+                <label for="field-size" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Canvas Orientation / Size <span class="text-cosmic-hover">*</span>
+                </label>
+                <p class="text-xs text-slate-400 mb-1.5">
+                  Landscape is recommended as Teuria specializes in landscapes, or choose Custom (512–2500 px).
+                </p>
+                <select id="field-size" name="size" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                  <option value="Landscape">Landscape (Recommended)</option>
+                  <option value="Portrait">Portrait</option>
+                  <option value="Custom">Custom Dimensions (px)</option>
+                </select>
+              </div>
+              <div id="custom-size-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-void border-2 border-solar min-w-0">
+                <div class="min-w-0 w-full">
+                  <label for="field-width" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1">Width (512–2500)</label>
+                  <input id="field-width" name="width" type="number" min="512" max="2500" placeholder="1920" class="w-full min-w-0 px-3 py-2 bg-cosmos border border-white text-white text-sm font-mono" />
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="field-height" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1">Height (512–2500)</label>
+                  <input id="field-height" name="height" type="number" min="512" max="2500" placeholder="1080" class="w-full min-w-0 px-3 py-2 bg-cosmos border border-white text-white text-sm font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <div data-spec-panel="Website" class="spec-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <div class="min-w-0 w-full">
+                <label for="field-web-scope" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Website Type / Scope <span class="text-cosmic-hover">*</span>
+                </label>
+                <select id="field-web-scope" name="webScope" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                  <option value="Personal Portfolio">Personal Portfolio</option>
+                  <option value="Landing Page">Landing Page</option>
+                  <option value="Interactive Web App">Interactive Web App</option>
+                  <option value="Blog / Documentation">Blog / Documentation</option>
+                </select>
+              </div>
+              <div class="min-w-0 w-full">
+                <label for="field-web-stack" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Preferred Stack
+                </label>
+                <input id="field-web-stack" name="webStack" type="text" placeholder="Astro + Tailwind / Svelte / React" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic" />
+              </div>
+            </div>
+
+            <div data-spec-panel="Modding" class="spec-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <div class="min-w-0 w-full">
+                <label for="field-mod-game" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Target Game / Engine <span class="text-cosmic-hover">*</span>
+                </label>
+                <input id="field-mod-game" name="modGame" type="text" placeholder="TowerFall (FortRise), General Mods..." class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic" />
+              </div>
+              <div class="min-w-0 w-full">
+                <label for="field-mod-type" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Mod Category
+                </label>
+                <select id="field-mod-type" name="modType" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                  <option value="Gameplay & Mechanics">Gameplay &amp; Mechanics</option>
+                  <option value="Custom Content & Sprites">Custom Content &amp; Sprites</option>
+                  <option value="Mod API / Loader Tooling">Mod API / Loader Tooling</option>
+                </select>
+              </div>
+            </div>
+
+            <div data-spec-panel="Software" class="spec-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+              <div class="min-w-0 w-full">
+                <label for="field-soft-platform" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Target Platform <span class="text-cosmic-hover">*</span>
+                </label>
+                <select id="field-soft-platform" name="softPlatform" class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic">
+                  <option value="CLI Utility">CLI Utility</option>
+                  <option value="Desktop Application">Desktop Application</option>
+                  <option value="Library / SDK">Library / SDK</option>
+                  <option value="Automation / Script">Automation / Script</option>
+                </select>
+              </div>
+              <div class="min-w-0 w-full">
+                <label for="field-soft-lang" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                  Preferred Language
+                </label>
+                <input id="field-soft-lang" name="softLang" type="text" placeholder="C# / .NET 10, Zig, TypeScript..." class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm font-mono focus:outline-none focus:border-cosmic" />
+              </div>
+            </div>
+
+            <div>
+              <label for="field-description" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                Core Details <span class="text-cosmic-hover">*</span>
+              </label>
+              <textarea
+                id="field-description"
+                name="description"
+                rows="4"
+                required
+                placeholder="Describe what you want built or illustrated..."
+                class="w-full min-w-0 px-3 py-2.5 bg-void border-2 border-white text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cosmic"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-4 bg-void border-2 border-cosmic p-4 p5-shadow-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-starline pb-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-gold text-void font-p5 text-sm px-2.5 py-0.5 -skew-x-12">03</span>
+                <h2 class="font-p5 text-lg uppercase tracking-wider text-white">ADDITIONAL DESCRIPTION &amp; TAGS</h2>
+              </div>
+              <span class="bg-cosmic text-void font-mono text-[11px] font-extrabold px-2 py-0.5" id="tag-count-badge">0/8 TAGS</span>
+            </div>
+
+            <div>
+              <label for="field-extra" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                Additional Description (Style notes, constraints, deadlines)
+              </label>
+              <textarea
+                id="field-extra"
+                name="additionalDescription"
+                rows="3"
+                placeholder="Add extra technical specs, visual mood, file format rules, or deadline notes..."
+                class="w-full min-w-0 px-3 py-2 bg-cosmos border-2 border-starline text-white text-sm placeholder-slate-500 focus:outline-none focus:border-solar"
+              ></textarea>
+            </div>
+
+            <div class="space-y-2.5">
+              <label for="tag-draft" class="block text-xs font-mono font-bold uppercase text-slate-200">
+                Commission Tags
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2 min-w-0 w-full">
+                <input
+                  id="tag-draft"
+                  type="text"
+                  maxlength="24"
+                  placeholder="Type a tag (e.g. wallpaper, csharp)..."
+                  class="flex-1 min-w-0 w-full px-3 py-2 bg-cosmos border-2 border-white text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cosmic"
+                />
+                <button
+                  type="button"
+                  id="tag-add-btn"
+                  class="p5-btn px-4 py-2 bg-cosmic text-void border-2 border-white font-p5 text-sm tracking-wider uppercase hover:bg-white hover:text-void shrink-0 cursor-pointer"
+                >
+                  + Tag
+                </button>
+              </div>
+
+              <div id="active-tags" class="flex flex-wrap gap-2 min-h-[28px]"></div>
+
+              <div class="pt-1">
+                <span class="font-mono text-[10px] uppercase text-slate-400 block mb-1.5">Suggested tags for this category:</span>
+                <div id="suggested-tags" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="field-reference" class="block text-xs font-mono font-bold uppercase text-slate-200 mb-1.5">
+                References, Repo Links, or Ideas
+              </label>
+              <textarea
+                id="field-reference"
+                name="reference"
+                rows="2"
+                placeholder="Paste URLs to moodboards, GitHub repos, docs, or inspiration..."
+                class="w-full min-w-0 px-3 py-2 bg-void border-2 border-white text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cosmic"
+              ></textarea>
+            </div>
+
+            <div id="turnstile" class="overflow-x-auto max-w-full"></div>
+            <div id="btn-container">
+              <Icon class="w-12 h-12 text-cosmic" name="svg-spinners:tadpole" />
+            </div>
+            <p id="result" class="text-xs font-mono font-extrabold"></p>
+          </div>
+        </form>
+
+        <aside class="lg:col-span-4 min-w-0 w-full space-y-5 lg:sticky lg:top-20">
+          <div class="bg-cosmic border-4 border-white p-5 p5-shadow-black space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b-2 border-void pb-2">
+              <span class="font-p5 text-lg text-void tracking-wider uppercase">COMMISSION // CARD PREVIEW</span>
+              <span id="preview-cat" class="bg-void text-white border-2 border-white font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 -skew-x-12">
+                ART
+              </span>
+            </div>
+
+            <div class="bg-void border-2 border-white p-4 space-y-2.5 text-sm">
+              <div>
+                <div class="font-mono text-[10px] text-cosmic-hover font-bold uppercase">Target Title</div>
+                <div id="preview-title" class="font-p5 text-xl tracking-wide text-white truncate">Untitled Request</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Contact</div>
+                  <div id="preview-contact" class="font-mono text-xs text-white truncate">Email — pending</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Payment</div>
+                  <div id="preview-payment" class="font-mono text-xs text-gold font-bold truncate">PayPal</div>
+                </div>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] text-slate-400 uppercase">Spec</div>
+                <div id="preview-spec" class="font-mono text-xs text-solar font-bold wrap-break-words">Landscape (Recommended)</div>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] text-slate-400 uppercase">Additional Notes</div>
+                <div id="preview-extra" class="text-xs text-slate-200 line-clamp-3 wrap-break-words">None added yet.</div>
+              </div>
+              <div>
+                <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">Tags</div>
+                <div id="preview-tags" class="flex flex-wrap gap-1">
+                  <span class="text-xs font-mono text-slate-500">No tags</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs font-mono font-bold text-void leading-relaxed">
+              Pay only after previewing completed work. Tips beyond the minimum are always appreciated!
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
   <script slot="after" is:inline defer>
-    const form = document.getElementById("comform");
-    const result = document.getElementById("result");
+    (() => {
+      const form = document.getElementById("comform");
+      const result = document.getElementById("result");
+      const categoryInput = document.getElementById("category-input");
+      const tagsInput = document.getElementById("tags-input");
+      const catCards = document.querySelectorAll("[data-cat]");
+      const specPanels = document.querySelectorAll("[data-spec-panel]");
 
-    form.addEventListener("submit", async function(e) {
-      e.preventDefault();
+      const sizeSelect = document.getElementById("field-size");
+      const customSizeWrap = document.getElementById("custom-size-wrap");
+      const platformSelect = document.getElementById("field-platform");
+      const contactLabel = document.getElementById("contact-label");
+      const contactInput = document.getElementById("field-contact");
+      const titleLabel = document.getElementById("title-label");
+      const titleInput = document.getElementById("field-title");
+      const minPriceEl = document.getElementById("header-min-price");
 
-      const res = await fetch("/api/request", {
-        method: "POST",
-        body: new FormData(form)
+      const tagDraft = document.getElementById("tag-draft");
+      const tagAddBtn = document.getElementById("tag-add-btn");
+      const activeTagsEl = document.getElementById("active-tags");
+      const suggestedTagsEl = document.getElementById("suggested-tags");
+      const tagCountBadge = document.getElementById("tag-count-badge");
+
+      const CONFIG = {
+        Art: {
+          minPrice: "$10",
+          titleLabel: "Art Title",
+          placeholder: "e.g. Starlit Horizon Wallpaper",
+          suggestions: ["landscape", "cosmos", "pixel-art", "wallpaper", "character", "high-contrast"]
+        },
+        Website: {
+          minPrice: "$35",
+          titleLabel: "Website / Project Name",
+          placeholder: "e.g. Cosmic Artist Portfolio",
+          suggestions: ["astro", "portfolio", "landing-page", "cloudflare", "responsive", "blog"]
+        },
+        Modding: {
+          minPrice: "$25",
+          titleLabel: "Mod Title",
+          placeholder: "e.g. Custom Arrows for TowerFall",
+          suggestions: ["fortrise", "towerfall", "cobalt-core", "gameplay", "ui-mod", "api"]
+        },
+        Software: {
+          minPrice: "$30",
+          titleLabel: "Software / Tool Name",
+          placeholder: "e.g. Asset Packer CLI Tool",
+          suggestions: ["csharp", "dotnet", "cli-tool", "desktop", "zig", "automation"]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const initialCat = CONFIG[params.get("category")] ? params.get("category") : "Art";
+      let currentCategory = initialCat;
+      let tags = [];
+
+      function getSpecSummary() {
+        if (currentCategory === "Art") {
+          const val = sizeSelect.value;
+          if (val === "Custom") {
+            const w = document.getElementById("field-width").value || "?";
+            const h = document.getElementById("field-height").value || "?";
+            return `Custom (${w} × ${h} px)`;
+          }
+          return val === "Landscape" ? "Landscape" : val;
+        }
+        if (currentCategory === "Website") {
+          const scope = document.getElementById("field-web-scope").value;
+          const stack = document.getElementById("field-web-stack").value.trim() || "Astro + Tailwind";
+          return `${scope} • ${stack}`;
+        }
+        if (currentCategory === "Modding") {
+          const game = document.getElementById("field-mod-game").value.trim() || "TBD";
+          const type = document.getElementById("field-mod-type").value;
+          return `${game} • ${type}`;
+        }
+        const plat = document.getElementById("field-soft-platform").value;
+        const lang = document.getElementById("field-soft-lang").value.trim() || "C# / .NET";
+        return `${plat} • ${lang}`;
+      }
+
+      function syncPreview() {
+        const title = titleInput.value.trim();
+        const extra = document.getElementById("field-extra").value.trim();
+        const payment = document.getElementById("field-payment").value;
+        const contact = contactInput.value.trim() || "pending";
+
+        document.getElementById("preview-cat").textContent = currentCategory.toUpperCase();
+        document.getElementById("preview-title").textContent = title || "Untitled Request";
+        document.getElementById("preview-contact").textContent = `${platformSelect.value} — ${contact}`;
+        document.getElementById("preview-payment").textContent = payment;
+        document.getElementById("preview-spec").textContent = getSpecSummary();
+        document.getElementById("preview-extra").textContent = extra || "None added yet.";
+
+        const previewTags = document.getElementById("preview-tags");
+        previewTags.innerHTML = tags.length
+          ? tags.map((t) => `<span class="px-1.5 py-0.5 bg-cosmic text-void border border-white text-[10px] font-mono font-bold">#${t}</span>`).join("")
+          : '<span class="text-xs font-mono text-slate-500">No tags</span>';
+      }
+
+      function renderTags() {
+        tagsInput.value = tags.join(",");
+        tagCountBadge.textContent = `${tags.length}/8 TAG${tags.length === 1 ? "" : "S"}`;
+
+        activeTagsEl.innerHTML = tags.length
+          ? tags
+              .map(
+                (t, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white text-void border-2 border-void font-mono text-xs font-extrabold -skew-x-6">
+                    #${t}
+                    <button type="button" data-remove-tag="${idx}" class="text-cosmic hover:text-void font-black leading-none cursor-pointer" aria-label="Remove ${t}">&times;</button>
+                  </span>
+                `
+              )
+              .join("")
+          : '<span class="font-mono text-xs text-slate-500">No tags attached yet.</span>';
+
+        activeTagsEl.querySelectorAll("[data-remove-tag]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tags.splice(Number(btn.getAttribute("data-remove-tag")), 1);
+            renderTags();
+          });
+        });
+
+        const suggestions = CONFIG[currentCategory].suggestions;
+        suggestedTagsEl.innerHTML = suggestions
+          .map((s) => {
+            const added = tags.includes(s);
+            return `<button type="button" data-suggest="${s}" ${added ? "disabled" : ""} class="px-2 py-0.5 font-mono text-[11px] font-bold border transition-colors ${
+              added
+                ? "bg-cosmos border-starline text-slate-600 cursor-not-allowed"
+                : "bg-cosmos border-white text-white hover:bg-gold hover:text-void hover:border-void cursor-pointer"
+            }">+ #${s}</button>`;
+          })
+          .join("");
+
+        suggestedTagsEl.querySelectorAll("[data-suggest]").forEach((btn) => {
+          btn.addEventListener("click", () => addTag(btn.getAttribute("data-suggest") || ""));
+        });
+
+        syncPreview();
+      }
+
+      function addTag(raw) {
+        const clean = raw.trim().toLowerCase().replace(/^#+/, "").replace(/[^a-z0-9-_]/g, "").slice(0, 24);
+        if (!clean || tags.length >= 8 || tags.includes(clean)) return;
+        tags.push(clean);
+        tagDraft.value = "";
+        renderTags();
+      }
+
+      function setCategory(cat) {
+        if (!CONFIG[cat]) return;
+        currentCategory = cat;
+        categoryInput.value = cat;
+
+        const cfg = CONFIG[cat];
+        if (minPriceEl) minPriceEl.textContent = cfg.minPrice;
+        if (titleLabel) titleLabel.textContent = cfg.titleLabel;
+        if (titleInput) titleInput.placeholder = cfg.placeholder;
+
+        catCards.forEach((card) => {
+          const active = card.getAttribute("data-cat") === cat;
+          card.className = active
+            ? "comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 border-white bg-cosmic text-void p5-shadow-white transition-all -rotate-1 cursor-pointer"
+            : "comm-type-card p5-btn min-w-0 w-full text-left p-4 border-4 border-white bg-cosmos text-slate-200 hover:bg-white hover:text-void p5-shadow-black transition-all cursor-pointer";
+        });
+
+        specPanels.forEach((panel) => {
+          panel.classList.toggle("hidden", panel.getAttribute("data-spec-panel") !== cat);
+        });
+
+        renderTags();
+      }
+
+      catCards.forEach((card) => {
+        card.addEventListener("click", () => setCategory(card.getAttribute("data-cat") || "Art"));
       });
 
-      result.innerHTML = await res.text();
+      sizeSelect.addEventListener("change", () => {
+        customSizeWrap.classList.toggle("hidden", sizeSelect.value !== "Custom");
+        syncPreview();
+      });
 
-      if (res.ok) {
-        form.reset();
-        return;
-      }
-      const submitButton = document.getElementById("btn-submit");
-      submitButton.disabled = true;
-      submitButton.style = "background-color: rgb(22 101 52)";
-      turnstile.reset();
-    });
+      platformSelect.addEventListener("change", () => {
+        switch (platformSelect.value) {
+          case "Discord":
+            contactLabel.textContent = "Discord Username / ID";
+            contactInput.placeholder = "you";
+            break;
+          case "X":
+            contactLabel.textContent = "X / Twitter Handle";
+            contactInput.placeholder = "@you";
+            break;
+          default:
+            contactLabel.textContent = "Email Address";
+            contactInput.placeholder = "you@example";
+            break;
+        }
+        syncPreview();
+      });
 
-    window.onloadTurnstileCallback = function() {
-      turnstile.render("#turnstile", {
-        sitekey: "0x4AAAAAAAyNrnjg0jqrw0IR",
-        callback: function(_) {
-          const submitButton = document.getElementById("btn-submit");
-          submitButton.disabled = false;
-          submitButton.style = "background-color: rgb(22 163 74)";
+      tagAddBtn.addEventListener("click", () => addTag(tagDraft.value));
+      tagDraft.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addTag(tagDraft.value);
         }
       });
-    }
 
-    window.onload = async function() {
-      const container = document.getElementById("btn-container");
-      const res = await fetch("/partials/open");
-      if (res.ok) {
-        container.innerHTML = await res.text();
-      }
-    }
+      form.addEventListener("input", syncPreview);
+      form.addEventListener("change", syncPreview);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        result.textContent = "Transmitting Calling Card...";
+
+        const res = await fetch("/api/request", {
+          method: "POST",
+          body: new FormData(form)
+        });
+
+        result.innerHTML = await res.text();
+
+        if (res.ok) {
+          form.reset();
+          tags = [];
+          setCategory("Art");
+          customSizeWrap.classList.add("hidden");
+          return;
+        }
+
+        const submitButton = document.getElementById("btn-submit");
+        if (submitButton) submitButton.disabled = true;
+        if (window.turnstile) window.turnstile.reset();
+      });
+
+      window.onloadTurnstileCallback = function () {
+        if (!window.turnstile) return;
+        window.turnstile.render("#turnstile", {
+          sitekey: "0x4AAAAAAAyNrnjg0jqrw0IR",
+          callback: function () {
+            const submitButton = document.getElementById("btn-submit");
+            if (submitButton && submitButton.dataset.closed !== "true") {
+              submitButton.disabled = false;
+            }
+          }
+        });
+      };
+
+      window.addEventListener("load", async () => {
+        const container = document.getElementById("btn-container");
+        try {
+          const res = await fetch("/partials/open");
+          if (res.ok && container) {
+            container.innerHTML = await res.text();
+          }
+        } catch {}
+      });
+
+      setCategory(currentCategory);
+    })();
   </script>
 </Layout>
 
 <style>
-  label {
-    display: flex;
-    flex-direction: column;
-    color: white;
+  #view-commission form,
+  #view-commission aside,
+  #view-commission input,
+  #view-commission select,
+  #view-commission textarea {
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
-  input[type=text], input[type=number] {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
-    background-color: transparent;
-    border-radius: 0.25rem;
-    border-width: 2px;
-    border-color: var(--color-midnight-light);
-  }
-
-  .size-mode:has(option[value="Custom"]:checked) .custom-size {
-    display: block;
-  }
-
-  form:has(option[value="Discord"]:checked) .discord {
-    display: block;
-  }
-
-  form:has(option[value="Email"]:checked) .email {
-    display: block;
+  #view-commission .grid > * {
+    min-width: 0;
   }
 </style>

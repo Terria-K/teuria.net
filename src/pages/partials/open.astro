@@ -2,38 +2,48 @@
 export const partial = true;
 export const prerender = false;
 
-const kv = Astro.locals.runtime?.env.commission;
+import { getCfEnv } from "../../utils/cf";
 
-let disabled: boolean | undefined = !kv ? true : await kv.get("enabled") === "false";
+const kv = (await getCfEnv())?.commission;
+const closed: boolean = !kv ? true : (await kv.get("enabled")) !== "true";
 ---
 
 <div>
-  <input disabled
+  <input
+    disabled
     id="btn-submit"
-    type="submit" value={disabled ? "Sorry, its closed" : "Order"} title={disabled ? "Commission is currently closed" : null}/>
+    data-closed={closed ? "true" : "false"}
+    type="submit"
+    value={closed ? "Sorry, Commissions Closed" : "Send Calling Card"}
+    title={closed ? "Commission is currently closed" : undefined}
+  />
 </div>
 
-
 <style is:inline>
-  input {
-    transition: 300ms;
-    color: white;
-    padding: 0.5rem 0.75rem 0.5rem 0.75rem;
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    border-radius: 0.5rem;
+  #btn-submit {
+    transition: 150ms ease;
+    color: #000000;
+    background-color: #29c5ff;
+    border: 2px solid #ffffff;
+    box-shadow: 5px 5px 0 #ff7100;
+    padding: 0.65rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     cursor: pointer;
-    background-color: rgb(22 101 52);
+    transform: skewX(-12deg);
   }
 
-  input:disabled, 
-  input:disabled:hover {
-    color: gray;
-    background-color: rgb(66 66 88);
+  #btn-submit:hover:not(:disabled) {
+    background-color: #5ed4ff;
+  }
+
+  #btn-submit:disabled {
+    color: #94a3b8;
+    background-color: #111930;
+    border-color: #26365e;
+    box-shadow: 4px 4px 0 #000000;
     cursor: not-allowed;
-  }
-
-  input:hover {
-    background-color: rgb(74 222 128)
   }
 </style>

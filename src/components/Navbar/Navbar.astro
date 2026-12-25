@@ -6,48 +6,60 @@ import NavBurger from "./NavBurger.astro";
 import NavBurgerItem from "./NavBurgerItem.astro";
 
 type NavItem = {
-  name: string
-  url: string
-}
+  name: string;
+  url: string;
+};
 
 interface Props {
-  items: NavItem[]
+  items: NavItem[];
 }
 
 const props = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function isActive(url: string) {
+  if (url === "/") return currentPath === "/";
+  return currentPath === url || currentPath.startsWith(url + "/");
+}
 ---
 
-<nav id="navigation" class="w-full text-white fixed top-0 z-20 px-2 bg-transparent duration-300 data-opened:bg-black/80 data-scrolled:bg-black/80">
-  <div class="mx-auto max-w-384 flex justify-between font-deca">
-    <a href="/" class="flex items-center gap-4 font-bold cursor-pointer *:duration-300 hover:[&_svg]:rotate-45 hover:[&_span]:translate-x-[-4px] hover:[&_span]:skew-x-0">
-      <TeIcon class="te-icon w-12 h-12 p-1"/>
-      <span class="te-title translate-x-[-16px] -skew-x-12">TEURIA</span>
+<header id="navigation" class="fixed top-0 left-0 right-0 z-40 bg-void border-b-4 border-cosmic">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-3 shrink-0 group">
+      <div class="bg-void border-2 border-white p-1 p5-shadow-blue transition-transform group-hover:-rotate-3">
+        <TeIcon class="w-8 h-8 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-105" />
+      </div>
+      <div class="flex flex-col leading-none items-center">
+        <span class="font-p5 text-2xl tracking-wider text-white -skew-x-12 transition-transform duration-200 group-hover:skew-x-0 group-hover:-rotate-2">
+          TEURIA
+        </span>
+      </div>
     </a>
 
-    <div class="md:flex hidden">
+    <nav class="hidden md:flex items-center gap-2" aria-label="Primary Navigation">
       <For of={props.items}>
-        {(x) => <NavbarButton link={x.url}>{x.name}</NavbarButton>}
+        {(x) => <NavbarButton link={x.url} active={isActive(x.url)}>{x.name}</NavbarButton>}
       </For>
-    </div >
+    </nav>
 
-    <div class="flex md:hidden">
-      <NavBurger>
-        <For of={props.items}>
-          {(x) => <NavBurgerItem link={x.url}>{x.name}</NavBurgerItem>}
-        </For>
-      </NavBurger>
+    <div class="flex items-center gap-2.5">
+      <a
+        href="/commission"
+        class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 bg-cosmic text-void border-2 border-white font-mono text-xs font-extrabold uppercase tracking-wider -skew-x-12 p5-shadow-black hover:bg-white hover:text-void transition-colors"
+      >
+        <span class="skew-x-12 inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 bg-void inline-block animate-pulse"></span>
+          <span>COMMISSION: OPEN</span>
+        </span>
+      </a>
+
+      <div class="flex md:hidden">
+        <NavBurger>
+          <For of={props.items}>
+            {(x) => <NavBurgerItem link={x.url} active={isActive(x.url)}>{x.name}</NavBurgerItem>}
+          </For>
+        </NavBurger>
+      </div>
     </div>
   </div>
-</nav>
-
-<script>
-  document.addEventListener('scroll', () => {
-    const navigation = document.getElementById("navigation")!;
-    if (window.scrollY > 0) {
-      navigation.setAttribute("data-scrolled", "");
-      return;
-    }
-
-    navigation.removeAttribute("data-scrolled");
-  });
-</script>
+</header>

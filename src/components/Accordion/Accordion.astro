@@ -2,50 +2,37 @@
 import { Icon } from 'astro-icon/components';
 
 interface Props {
-  title: string,
-  ["class"]?: string,
-  close?: boolean
+  title: string;
+  ["class"]?: string;
+  close?: boolean;
 }
 
 const prop = Astro.props;
 ---
 
-<details class={`accordion ${prop.class}`} open={prop.close}>
-  <summary class="accordion-summary flex justify-between items-center">
-    {prop.title}
-    <Icon class="select" name="ph:triangle-fill"/>
+<details class={`accordion bg-cosmos border-2 border-starline shadow-[5px_5px_0_#000000] p-4 ${prop.class ?? ""}`} open={prop.close}>
+  <summary class="accordion-summary flex justify-between items-center text-white font-deca font-bold uppercase tracking-wide cursor-pointer select-none">
+    <span class="flex items-center gap-2">
+      {prop.title}
+    </span>
+    <Icon class="select w-4 h-4 text-cosmic" name="ph:triangle-fill" />
   </summary>
-  <slot/>
+  <div class="pt-3 border-t-2 border-starline mt-3">
+    <slot />
+  </div>
 </details>
 
 <style is:inline>
-  details.accordion {
-    padding: 1em;
-    background-color: var(--color-midnight-light);
-    border-radius: 4px;
-  }
-
   .accordion-summary::marker {
     content: "";
   }
-
-  details.accordion[open] .accordion-summary {
-    margin-bottom: 10px;
+  .accordion-summary::-webkit-details-marker {
+    display: none;
   }
-
-  .accordion-summary {
-    outline: none;
-    user-select: none;
-    transition: margin 150ms ease-out;
-    cursor: pointer;
-    font-weight: bold;
-  }
-
   .select {
-    transition: 300ms;
+    transition: transform 200ms ease;
     transform: rotate(180deg);
   }
-
   details.accordion[open] .select {
     transform: rotate(360deg);
   }

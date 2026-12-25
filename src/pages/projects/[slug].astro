@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
 
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Accordion from '../../components/Accordion/Accordion.astro';
 import Header from '../../components/Markdown/Header.astro';
@@ -17,41 +17,71 @@ import SubSubHeading from '../../components/Markdown/SubSubHeading.astro';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 
-
 export async function getStaticPaths() {
   const gamesCollection = await getCollection("projects");
 
-  return gamesCollection.map(x => {
-    return {
-      params: { slug: x.slug },
-      props: {
-        title: x.data.title,
-        description: x.data.description,
-        image: x.data.image,
-        content: x.render,
-        date: x.data.date
-      }
+  return gamesCollection.map((x) => ({
+    params: { slug: x.id.replace(/\.mdx?$/, "") },
+    props: {
+      entry: x,
+      title: x.data.title,
+      description: x.data.description,
+      image: x.data.image,
+      date: x.data.date
     }
-  })
+  }));
 }
-export const components = { a: Link, h1: Header, h2: SubHeading, h3: SubSubHeading, code: Code, pre: Pre, Tab: Tab, Accordion: Accordion, ol: Ol, blockquote: Blockquote, ul: Ul }
 
-const { title, description, image, content, date } = Astro.props;
-const Content = (await content()).Content;
+export const components = {
+  a: Link,
+  h1: Header,
+  h2: SubHeading,
+  h3: SubSubHeading,
+  code: Code,
+  pre: Pre,
+  Tab,
+  Accordion,
+  ol: Ol,
+  blockquote: Blockquote,
+  ul: Ul
+};
+
+const { entry, title, description, image, date } = Astro.props;
+const { Content } = await render(entry);
 ---
 
 <ProjectLayout description={description} title={title} image={image}>
-    <div class="mx-auto w-full flex justify-center mt-20 md:-mb-12 max-w-(--breakpoint-lg)">
-      <Image class="object-cover" src={image} alt={title.toLowerCase()} loading="eager" />
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/projects"
+        class="p5-btn px-4 py-2 bg-void border-2 border-white text-white hover:bg-solar hover:text-void font-mono text-xs font-extrabold uppercase -skew-x-12 inline-flex items-center gap-1.5"
+      >
+        <span class="skew-x-12">← Back to Projects</span>
+      </a>
+      <span class="bg-void border-2 border-solar px-3 py-1 font-mono text-xs font-bold text-solar uppercase">
+        PROJECT // SPEC
+      </span>
     </div>
 
-    <div class="relative mx-auto w-220 max-[1000px]:w-full px-4 py-4 bg-gray-800 text-sm md:text-base">
-      <h1 class="font-bold text-4xl text-center my-2">{title}</h1>
-      <h2 class="text-gray-300 text-center">{description}</h2>
-      <h2 class="text-gray-400 text-center">
-        <FormattedDate date={date}/>
-      </h2>
-      <hr class="border-gray-500 my-2 lg:my-4"/>
-      <Content {components}/>
+    <div class="bg-cosmos border-4 border-white p5-shadow-orange overflow-hidden">
+      <div class="relative border-b-4 border-white bg-void">
+        <Image class="w-full max-h-[380px] object-cover block" src={image} alt={title.toLowerCase()} loading="eager" />
+        <div class="absolute bottom-3 left-3 bg-solar text-void border-2 border-white px-3 py-1 font-mono text-xs font-extrabold uppercase -skew-x-12">
+          <span class="skew-x-12 inline-block"><FormattedDate date={date} /></span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-5">
+        <header class="space-y-2 border-b-2 border-starline pb-5">
+          <h1 class="font-p5 text-3xl sm:text-5xl text-white uppercase tracking-wide leading-tight">{title}</h1>
+          <p class="text-base sm:text-lg text-slate-300 font-medium">{description}</p>
+        </header>
+
+        <div class="blog-prose text-sm sm:text-base space-y-4">
+          <Content {components} />
+        </div>
+      </div>
     </div>
+  </article>
 </ProjectLayout>

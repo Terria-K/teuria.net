@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251127.0",
+    "@iconify-json/griddy-icons": "^1.2.0",
     "@iconify-json/ph": "^1.2.2",
     "@iconify-json/simple-icons": "^1.2.60",
     "@iconify-json/skill-icons": "^1.2.3",

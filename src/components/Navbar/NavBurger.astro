@@ -2,31 +2,30 @@
 import { Icon } from 'astro-icon/components';
 ---
 
-<div class="flex justify-center">
-  <button id="btn-open" class="flex justify-center items-center cursor-pointer">
-    <Icon class="w-10 h-10" name="ph:list-bold"/>
-  </button>
-  <div id="slot" class="absolute left-0 mt-12 w-full duration-300 -translate-y-80 select-none 
-    data-[opened]:translate-y-0
-    data-[opened]:bg-black/80
-    data-[opened]:select-auto"
+<div>
+  <button
+    id="btn-open"
+    type="button"
+    aria-label="Toggle navigation menu"
+    class="p-2 bg-cosmic border-2 border-white text-void cursor-pointer"
   >
-    <slot/>
+    <Icon class="w-5 h-5" name="ph:list-bold" />
+  </button>
+  <div
+    id="slot"
+    class="hidden fixed left-0 right-0 top-16 bg-void border-t-2 border-b-4 border-white px-4 py-3 space-y-2 z-50"
+  >
+    <slot />
   </div>
 </div>
 
-<script is:inline lang="js">
-  const btn = document.getElementById("btn-open");
-  const slot = document.getElementById("slot");
-  btn.addEventListener("click", () => {
-    const navigation = document.getElementById("navigation");
-    if (slot.getAttribute("data-opened") != null) {
-      navigation.removeAttribute("data-opened");
-      slot.removeAttribute("data-opened");
-    }
-    else {
-      navigation.setAttribute("data-opened", "");
-      slot.setAttribute("data-opened", "");
-    }
-  });
+<script is:inline>
+  (() => {
+    const btn = document.getElementById("btn-open");
+    const slot = document.getElementById("slot");
+    if (!btn || !slot) return;
+    btn.addEventListener("click", () => {
+      slot.classList.toggle("hidden");
+    });
+  })();
 </script>

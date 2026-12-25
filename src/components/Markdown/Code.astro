@@ -1,5 +1,5 @@
 ---
-import { parse }from "node-html-parser";
+import { parse } from "node-html-parser";
 import If from "../ControlFlow/If.astro";
 import Repeat from "../ControlFlow/Repeat.astro";
 const props = Astro.props;
@@ -8,39 +8,40 @@ const slot = await Astro.slots.render("default");
 const document = parse(`<body>${slot}</body>`);
 const lines = document.querySelectorAll(".line");
 
-async function *render() {
+async function* render() {
   if (lines.length == 0) {
     yield slot.replaceAll("\n", "");
     return;
   }
-  let i = 0;
 
   for (const l of lines) {
     yield l.innerHTML + "\n";
-    i++;
   }
 }
 ---
 
 <style>
   .line-number {
-    color: gray;
+    color: #5b6d96;
     user-select: none;
     text-align: end;
   }
 </style>
 
-<code class={`${lines.length == 0 ? "inline-block rounded-sm bg-slate-900" : "bg-midnight flex gap-4"}`} {...props}>
+<code
+  class={`${lines.length == 0 ? "inline-block bg-nebula border border-starline px-1.5 py-0.5 text-cosmic text-sm" : "bg-void flex gap-4"}`}
+  {...props}
+>
   <If when={lines.length != 0}>
-    <div class="w-4 flex flex-col">
+    <div class="w-5 flex flex-col shrink-0">
       <Repeat times={lines.length}>
-        {i => <span class="line-number">{i + 1}</span>}
+        {(i) => <span class="line-number">{i + 1}</span>}
       </Repeat>
     </div>
-    <span><Fragment set:html={render()}/></span>
+    <span><Fragment set:html={render()} /></span>
   </If>
 
   <If when={lines.length == 0}>
-    <Fragment set:html={render()}/>
+    <Fragment set:html={render()} />
   </If>
 </code>

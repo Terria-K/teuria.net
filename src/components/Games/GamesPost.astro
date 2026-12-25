@@ -1,34 +1,49 @@
 ---
-import Image from 'astro/components/Image.astro';
-import Button from '../Button/Button.astro';
+import { Image } from 'astro:assets';
 import FormattedDate from '../FormattedDate.astro';
 
 interface Props {
-  name: string,
-  description: string,
-  slug: string,
-  image: ImageMetadata,
-  date: Date
+  name: string;
+  description: string;
+  slug: string;
+  image: ImageMetadata;
+  date: Date;
 }
 
 const { name, description, slug, image, date } = Astro.props;
 ---
 
 <li class="list-none">
-  <div class="bg-gray-800 p-4 rounded-sm grid md:flex-row gap-4">
-    <a href={`/projects/${slug}`}>
-      <Image class="object-cover h-full" src={image} alt={name}/>
+  <article class="bg-cosmos border-4 border-white hover:border-solar transition-colors flex flex-col h-full p5-shadow-blue">
+    <a href={`/projects/${slug}`} class="block overflow-hidden border-b-4 border-white bg-void group">
+      <Image
+        class="w-full h-52 object-cover block group-hover:scale-[1.03] transition-transform duration-300"
+        src={image}
+        alt={name}
+      />
     </a>
 
+    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <a href={`/projects/${slug}`} class="font-p5 text-3xl text-white hover:text-cosmic uppercase tracking-wide transition-colors">
+            {name}
+          </a>
+          <span class="bg-void border border-white px-2 py-0.5 font-mono text-[11px] text-gold font-bold shrink-0">
+            <FormattedDate date={date} />
+          </span>
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed">{description}</p>
+      </div>
 
-    <div class="grid gap-1">
-      <a href={`/projects/${slug}`} class="font-bold text-3xl">{name}</a>
-      <p class="text-gray-300 text-xl">{description}</p>
-      <h2 class="text-lg md:text-xl text-gray-400">
-        <FormattedDate date={date}/>
-      </h2>
-      <br/>
-      <Button href={`/projects/${slug}`} theme="primary" color="!bg-red-500">View</Button>
+      <div class="pt-3 border-t-2 border-starline flex items-center justify-between gap-2">
+        <a
+          href={`/projects/${slug}`}
+          class="p5-btn px-4 py-1.5 bg-cosmic text-void border-2 border-white font-p5 tracking-wider text-sm uppercase hover:bg-white"
+        >
+          Read Specs →
+        </a>
+      </div>
     </div>
-  </div>
+  </article>
 </li>

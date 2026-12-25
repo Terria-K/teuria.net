@@ -4,20 +4,39 @@ import Layout from '../../../layouts/Layout.astro';
 import For from '../../../components/ControlFlow/For.astro';
 
 const allPosts = await getCollection("posts");
-const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags).filter(x => x).flat())];
-
+const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags).filter((x) => x).flat())].sort();
 ---
 
 <Layout>
-  <div class="md:text-lg mx-auto w-[80rem] max-[1000px]:w-full px-4 md:px-10 py-20 font-slab">
-    <p class="text-center font-bold text-4xl pb-12">TAGS</p>
-    <For of={uniqueTags}>
-      {x => <span class="inline-block p-1 my-2 md:py-2 md:my-4">
-        <a class="hover:bg-midnight-light duration-300 bg-slate-500 rounded-xs p-2 md:p-4 text-xl md:text-3xl font-sans" href={`/posts/tags/${x}`}>
-          #{x}
-        </a>
-      </span>
-      }
-    </For>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-white">
+    <div class="border-b-4 border-gold pb-5 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="inline-block bg-gold text-void border-2 border-void font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-blue">
+          <span class="skew-x-12 inline-block">BLOG INDEX // TAGS</span>
+        </span>
+        <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading">
+          POST TAGS
+        </h1>
+      </div>
+      <a
+        href="/posts"
+        class="p5-btn px-4 py-2 bg-void border-2 border-white text-white hover:bg-cosmic hover:text-void font-mono text-xs font-extrabold uppercase -skew-x-12"
+      >
+        <span class="inline-block skew-x-12">← All Posts</span>
+      </a>
+    </div>
+
+    <div class="bg-cosmos border-4 border-white p-6 p5-shadow-blue flex flex-wrap gap-3">
+      <For of={uniqueTags}>
+        {(x) => (
+          <a
+            href={`/posts/tags/${x}`}
+            class="p5-btn px-4 py-2 bg-void border-2 border-white hover:bg-cosmic hover:text-void font-mono font-extrabold text-sm sm:text-base uppercase -skew-x-12 p5-shadow-black"
+          >
+            <span class="inline-block skew-x-12">#{x}</span>
+          </a>
+        )}
+      </For>
+    </div>
   </div>
 </Layout>

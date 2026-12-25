@@ -1,45 +1,21 @@
 ---
 interface Props {
   link: string;
+  active?: boolean;
 }
 
-const { link } = Astro.props;
+const { link, active = false } = Astro.props;
 ---
 
 <a
-  class="flex font-bold justify-center items-center min-w-16 navbutton hover:text-black px-2"
   href={link}
+  class={`p5-nav-item px-4 py-1.5 font-p5 text-base tracking-wider uppercase border-2 ${
+    active
+      ? "border-white bg-cosmic text-void p5-shadow-black"
+      : "border-transparent text-slate-200 hover:bg-white hover:text-void hover:border-void"
+  }`}
 >
-  <slot />
+  <span class="p5-nav-item-inner" data-p5-ransom="nav">
+    <slot />
+  </span>
 </a>
-
-<style>
-  .navbutton {
-    position: relative;
-    transition: 300ms;
-    --scale-y: 0;
-  }
-
-  .selected {
-    --scale-y: 1;
-  }
-
-  .navbutton::after {
-    transition: 300ms;
-    content: "";
-    position: absolute;
-    inset: 0 -1px;
-    z-index: -1;
-    transform: skew(-10deg) scaleY(var(--scale-y));
-    background-color: #5bbde4;
-    opacity: var(--scale-y);
-  }
-
-  .navbutton:hover::after {
-    background-color: #93edf3;
-  }
-
-  a:hover:not(.selected) {
-    --scale-y: 1;
-  }
-</style>

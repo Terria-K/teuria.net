@@ -1,45 +1,48 @@
 ---
+import CosmosCanvas from '../components/CosmosCanvas.astro';
 import Footer from '../components/Footer/Footer.astro';
 import MetaImage from '../components/MetaImage.astro';
 import GlobalStyleLayout from './GlobalStyleLayout.astro';
 import NavLayout from './NavLayout.astro';
 
 interface Props {
-  description: string,
-  title: string,
-  image: ImageMetadata 
+  description: string;
+  title: string;
+  image: ImageMetadata;
 }
 
 const props = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={props.description} />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet" />
     <meta name="generator" content={Astro.generator} />
-    <MetaImage source="og" src={props.image}/>
+    <MetaImage source="og" src={props.image} />
     <meta property="og:title" content={`Teuria's Projects - ${props.title}`} />
     <meta property="og:description" content={props.description} />
-    <title>{`Teuria's Projects - ${props.title}`}</title>
-  </head>
-  <GlobalStyleLayout/>
-  <body>
-    <meta name="theme_color" content="#01f1fe" />
+    <meta name="theme-color" content="#29c5ff" />
     <meta name="twitter:title" content={props.title} />
     <meta name="twitter:description" content={props.description} />
-    <MetaImage src={props.image} source="twitter"/>
+    <MetaImage src={props.image} source="twitter" />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <NavLayout/>
-    <div class="min-h-screen">
+    <title>{`Teuria's Projects - ${props.title}`}</title>
+  </head>
+  <GlobalStyleLayout />
+  <body class="bg-void text-white min-h-screen flex flex-col relative selection:bg-cosmic selection:text-void">
+    <CosmosCanvas />
+    <NavLayout />
+    <main class="flex-1 relative z-10 pt-16">
       <slot />
-    </div>
-    <Footer/>
-    <slot name="after"/>
+    </main>
+    <Footer />
+    <slot name="after" />
   </body>
 </html>
-

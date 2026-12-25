@@ -2,84 +2,33 @@
 import If from '../ControlFlow/If.astro';
 
 interface Props {
-  ["class"]?: string,
-  href?: string,
-  theme: "primary" | "secondary" | "line" | "transparent",
-  color?: string,
-  disabled?: boolean
+  ["class"]?: string;
+  href?: string;
+  theme: "primary" | "secondary" | "line" | "transparent" | "orange";
+  color?: string;
+  disabled?: boolean;
 }
 
-const { href, theme, disabled, color, class: c } = Astro.props;
+const { href, theme, disabled, color = "", class: c = "" } = Astro.props;
 
-const buttonClass = "cursor-pointer shadow-lg text-center font-bold rounded-lg px-3 py-3 text-md lg:text-lg xl:text-xl duration-300"
+const themeMap: Record<Props["theme"], string> = {
+  primary: "bg-cosmic text-black border-2 border-white shadow-[5px_5px_0_#000000] hover:bg-cosmic-hover hover:-translate-y-0.5",
+  orange: "bg-solar text-black border-2 border-white shadow-[5px_5px_0_#000000] hover:bg-gold hover:-translate-y-0.5",
+  secondary: "bg-nebula text-white border-2 border-cosmic shadow-[5px_5px_0_#000000] hover:bg-orbit hover:-translate-y-0.5",
+  line: "bg-cosmos text-white border-2 border-white shadow-[5px_5px_0_#29c5ff] hover:bg-cosmic hover:text-black hover:-translate-y-0.5",
+  transparent: "bg-transparent text-white border-2 border-starline hover:border-cosmic hover:text-cosmic"
+};
+
+const baseClass = `inline-flex items-center justify-center gap-2 cursor-pointer font-deca font-bold uppercase tracking-wide px-5 py-3 text-sm lg:text-base -skew-x-12 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${themeMap[theme]} ${c} ${color}`;
 ---
 
 <If when={href && !disabled}>
-  <a href={href}>
-    <button class={`${theme} ${c} ${buttonClass} ${color}`}>
-      <slot/>
-    </button>
+  <a href={href} class={baseClass}>
+    <span class="skew-x-12 inline-flex items-center gap-2"><slot /></span>
   </a>
 </If>
 <If when={!href || disabled}>
-  <button {disabled} class={`${theme} ${c} ${buttonClass} ${color}`}>
-    <slot/>
+  <button {disabled} class={baseClass}>
+    <span class="skew-x-12 inline-flex items-center gap-2"><slot /></span>
   </button>
 </If>
-
-<style>
-  .primary {
-    background-color: var(--ria-button-primary-color);
-  }
-
-  .primary:hover {
-    background-color: var(--ria-button-primary-hover-color);
-  }
-
-  .primary:disabled {
-    color: var(--ria-text-disabled-color);
-    background-color: var(--ria-button-primary-disabled-color);
-  }
-
-  .secondary {
-    background-color: var(--ria-button-secondary-color);
-  }
-
-  .secondary:hover {
-    background-color: var(--ria-button-secondary-hover-color);
-  }
-
-  .secondary:disabled {
-    background-color: var(--ria-button-secondary-disabled-color);
-  }
-
-  .line {
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-    border: 3px solid var(--ria-button-outline-color);
-  }
-
-  .line:hover {
-    border: 3px solid var(--ria-button-outline-hover-color);
-  }
-
-  .line:disabled {
-    border: 3px solid var(--ria-button-outline-disabled-color);   
-  }
-</style>
-
-<style is:global>
-  * {
-    --ria-text-disabled-color: gray;
-
-    --ria-button-primary-color: rgb(85, 104, 129);
-    --ria-button-primary-hover-color: rgb(143, 161, 185);
-    --ria-button-primary-disabled-color: rgb(66, 66, 88);
-    --ria-button-secondary-color: rgb(71 85 105);
-    --ria-button-secondary-hover-color: rgb(148 163 184);
-    --ria-button-secondary-disabled-color: rgb(68, 68, 85);
-    --ria-button-outline-color: rgb(85, 104, 129);
-    --ria-button-outline-hover-color: rgb(143, 161, 185);
-    --ria-button-outline-disabled-color: rgb(70, 76, 94);
-  }
-</style>

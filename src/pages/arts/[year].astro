@@ -7,16 +7,14 @@ import { globImage } from "../../utils/image";
 export async function getStaticPaths() {
   const pictures: ImageMetadata[] = await globImage(import.meta.glob("/src/assets/webp_arts/**/*.webp"));
 
-  const years = ["2024", "2023", "2022", "2021", "2020", "2019"];
+  const years = ["2024", "2023", "2022", "2021", "2020"];
 
   return years.map((year) => {
-    const filteredPictures = pictures.filter((picture) => { 
-      return picture.src.includes(year);
-    });
+    const filteredPictures = pictures.filter((picture) => picture.src.includes(year));
     return {
       params: { year },
       props: { pictures: filteredPictures }
-    }
+    };
   });
 }
 
@@ -24,4 +22,4 @@ const { year } = Astro.params;
 const { pictures } = Astro.props;
 ---
 
-<ArtLayout {year} {pictures}/>
+<ArtLayout {year} {pictures} />

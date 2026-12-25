@@ -2,23 +2,18 @@
 export const prerender = true;
 
 import { Image } from 'astro:assets';
-import Tag from '../../components/Blog/Tag.astro';
 import PostLayout from "../../layouts/PostLayout.astro";
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import If from "../../components/ControlFlow/If.astro";
 import For from "../../components/ControlFlow/For.astro";
 
 export async function getStaticPaths() {
   const blogCollections = await getCollection("posts");
 
-  return blogCollections.map(entry => {
-    return {
-      params: {slug: entry.slug},
-      props: {
-        entry
-      }
-    }
-  });
+  return blogCollections.map((entry) => ({
+    params: { slug: entry.id.replace(/\.mdx?$/, "") },
+    props: { entry }
+  }));
 }
 
 import Link from "../../components/Markdown/Link.astro";
@@ -31,44 +26,78 @@ import Accordion from '../../components/Accordion/Accordion.astro';
 import SubHeading from '../../components/Markdown/SubHeading.astro';
 import { Icon } from 'astro-icon/components';
 
-export const components = { a: Link, h1: Header, h2: SubHeading, code: Code, pre: Pre, Tab: Tab, Accordion: Accordion }
+export const components = {
+  a: Link,
+  h1: Header,
+  h2: SubHeading,
+  code: Code,
+  pre: Pre,
+  Tab,
+  Accordion
+};
 
 const { entry } = Astro.props;
-const { Content } = await entry.render()
+const { Content } = await render(entry);
 ---
 
 <PostLayout title={entry.data.title} description={entry.data.description} image={entry.data.image}>
-  <div class="mx-auto w-full flex justify-center mt-20 md:-mb-12 max-w-(--breakpoint-lg)">
-    <Image class="object-cover" alt=`blog-post-${entry.data.title}` src={entry.data.image} loading="eager"/>
-  </div>
-
-  <div class="md:text-lg relative mx-auto w-220 max-[1000px]:w-full px-4 md:px-10 grid gap-4 py-8 font-sans md:z-10 bg-gray-800">
-
-    <h2 class="font-bold text-lg md:text-xl text-gray-400 text-center">
-      <FormattedDate date={entry.data.date}/>
-    </h2>
-    <h1 class="text-3xl md:text-4xl text-center">{entry.data.title}</h1>
-
-    <If when={entry.data.tags}>
-      <div class="flex justify-center">
-        <span class="flex gap-2">
-          <For of={entry.data.tags?.sort()}>
-            {(x: string) => <Tag tag={x}/>}
-          </For>
-        </span>
-      </div>
-    </If>
-
-    <hr class="border-gray-500 my-4 lg:my-8"/>
-
-    <Content {components}/>
-    <br/>
-
-    <div class="w-full flex justify-center text-cyan-400 cursor-pointer">
-      <a class="flex items-center gap-2" href="/subscribe/posts/rss.xml">
-        <Icon name="ph:rss" width={30} height={30}/>
-        Subscribe to RSS
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/posts"
+        class="p5-btn px-4 py-2 bg-void border-2 border-white text-white hover:bg-cosmic hover:text-void font-mono text-xs font-extrabold uppercase -skew-x-12 inline-flex items-center gap-1.5"
+      >
+        <span class="skew-x-12">← Back to Blogs</span>
+      </a>
+      <a
+        href="/subscribe/posts/rss.xml"
+        class="bg-void border-2 border-cosmic px-3 py-1 font-mono text-xs font-bold text-cosmic hover:bg-cosmic hover:text-void uppercase inline-flex items-center gap-1.5 transition-colors"
+      >
+        <Icon name="ph:rss-bold" class="w-3.5 h-3.5" />
+        RSS Feed
       </a>
     </div>
-  </div>
+
+    <div class="bg-cosmos border-4 border-white p5-shadow-blue overflow-hidden">
+      <div class="relative border-b-4 border-white bg-void">
+        <Image
+          class="w-full max-h-[380px] object-cover block"
+          alt={`blog-post-${entry.data.title}`}
+          src={entry.data.image}
+          loading="eager"
+        />
+        <div class="absolute bottom-3 left-3 bg-cosmic text-void border-2 border-white px-3 py-1 font-mono text-xs font-extrabold uppercase -skew-x-12">
+          <span class="skew-x-12 inline-block"><FormattedDate date={entry.data.date} /></span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-5">
+        <header class="space-y-3 border-b-2 border-starline pb-5">
+          <h1 class="font-p5 text-3xl sm:text-5xl text-white uppercase tracking-wide leading-tight">
+            {entry.data.title}
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 font-medium">{entry.data.description}</p>
+
+          <If when={entry.data.tags}>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <For of={entry.data.tags?.sort()}>
+                {(x: string) => (
+                  <a
+                    href={`/posts/tags/${x}`}
+                    class="px-2.5 py-0.5 bg-void border-2 border-solar text-solar hover:bg-solar hover:text-void font-mono text-xs font-extrabold uppercase transition-colors"
+                  >
+                    #{x}
+                  </a>
+                )}
+              </For>
+            </div>
+          </If>
+        </header>
+
+        <div class="blog-prose text-sm sm:text-base space-y-4">
+          <Content {components} />
+        </div>
+      </div>
+    </div>
+  </article>
 </PostLayout>

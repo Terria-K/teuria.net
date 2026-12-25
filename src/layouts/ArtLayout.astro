@@ -1,8 +1,7 @@
 ---
 import YearButton from "../components/Arts/YearButton.astro";
 import Layout from "./Layout.astro";
-import fs from "path";
-import Accordion from "../components/Accordion/Accordion.astro";
+import { parseArtworkMeta } from "../utils/image";
 import MasonryItemArt from "../components/Arts/MasonryItemArt.astro";
 import Masonry from "../components/Masonry/Masonry.astro";
 import type { Item } from "../components/Masonry/Masonry";
@@ -14,49 +13,79 @@ interface Props {
 
 const prop = Astro.props;
 
-const masonry = prop.pictures.reverse().map((x, i) => {
+const masonry = [...prop.pictures].reverse().map((x, i) => {
   const loadType = i > 11 ? "lazy" : "eager";
-  const baseName = fs.basename(x.src);
-  const artworkName = baseName
-    .split(".")[0]
-    .substring(11)
-    .replaceAll("_", " ");
-  const year = baseName.split("-")[2].substring(0, 4)
+  const { artworkName, year } = parseArtworkMeta(x.src);
 
   return {
     type: MasonryItemArt,
-    props: { src: x, loadType, artworkName, year } 
+    props: { src: x, loadType, artworkName, year }
   } satisfies Item<any>;
 });
 ---
 
 <Layout>
-  <div class="mx-auto max-w-[96rem] px-4 py-10 space-y-4 text-white gap-10 mt-10">
-    <Accordion class="mb-10" title="Year of Progress">
-      <div
-        class="bg-midnight rounded-lg flex flex-col md:flex-row justify-evenly overflow-x-auto"
-      >
-        <a href="/arts" class="w-full">
-          <button
-            class={`w-full cursor-pointer hover:bg-midnight-light duration-300 py-4 font-bold text-3xl ${prop.year === "All" ? "bg-midnight-light" : ""}`}
-          >
-            All
-          </button>
-        </a>
-        <YearButton year={2024} currentYear={prop.year} />
-        <YearButton year={2023} currentYear={prop.year} />
-        <YearButton year={2022} currentYear={prop.year} />
-        <YearButton year={2021} currentYear={prop.year} />
-        <YearButton year={2020} currentYear={prop.year} />
-        <YearButton year={2019} currentYear={prop.year} />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-white">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5">
+      <div>
+        <span class="inline-block bg-cosmic text-void border-2 border-white font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-black">
+          <span class="skew-x-12 inline-block">STAR ARCHIVE // 2020–2024 • {prop.pictures.length} WORKS</span>
+        </span>
+        <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading-orange">
+          {prop.year === "All" ? "ARTWORKS GALLERY" : `ARTWORKS ${prop.year}`}
+        </h1>
       </div>
-    </Accordion>
 
-    <span class="md:hidden">
-      <Masonry items={masonry} gap={5} columns={2}/>
-    </span>
-    <span class="hidden md:block">
-      <Masonry items={masonry} gap={5} columns={4}/>
-    </span>
+      <div class="flex items-center">
+        <input
+          id="art-search-input"
+          type="text"
+          placeholder="Search title..."
+          class="px-3.5 py-2 bg-void border-2 border-white text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cosmic w-56 font-mono"
+        />
+      </div>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-2" aria-label="Filter artworks by year">
+      <a
+        href="/arts"
+        class={`px-4 py-1.5 font-p5 tracking-wider text-sm uppercase border-2 border-white -skew-x-12 transition-colors ${
+          prop.year === "All"
+            ? "bg-cosmic text-void"
+            : "bg-void text-white hover:bg-white hover:text-void"
+        }`}
+      >
+        <span class="inline-block skew-x-12">All Years</span>
+      </a>
+      <YearButton year={2024} currentYear={prop.year} />
+      <YearButton year={2023} currentYear={prop.year} />
+      <YearButton year={2022} currentYear={prop.year} />
+      <YearButton year={2021} currentYear={prop.year} />
+      <YearButton year={2020} currentYear={prop.year} />
+    </nav>
+
+    <div class="sm:hidden">
+      <Masonry items={masonry} gap={14} columns={2} />
+    </div>
+    <div class="hidden sm:block lg:hidden">
+      <Masonry items={masonry} gap={16} columns={3} />
+    </div>
+    <div class="hidden lg:block">
+      <Masonry items={masonry} gap={20} columns={4} />
+    </div>
   </div>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById("art-search-input");
+      if (!input) return;
+      input.addEventListener("input", () => {
+        const q = (input.value || "").trim().toLowerCase();
+        document.querySelectorAll("[data-art-card]").forEach((card) => {
+          const title = card.getAttribute("data-art-title") || "";
+          card.classList.toggle("hidden", !!q && !title.includes(q));
+        });
+      });
+    })();
+  </script>
 </Layout>

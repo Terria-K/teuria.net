@@ -1,0 +1,368 @@
+---
+interface Props {
+  artworkId: string;
+  artworkName: string;
+}
+
+const { artworkId, artworkName } = Astro.props;
+---
+
+<div
+  id="art-comments-root"
+  data-artwork-id={artworkId}
+  data-artwork-name={artworkName}
+  class="flex flex-col flex-1"
+>
+  <div class="px-4 sm:px-5 py-3 border-b-2 border-starline flex items-center justify-between gap-2 bg-void">
+    <div class="flex items-center gap-2">
+      <h2 class="font-p5 text-base tracking-wider uppercase text-white">THIEVES COMMENTS</h2>
+      <span id="comment-count" class="px-2 py-0.5 bg-cosmic text-void font-mono text-[11px] font-extrabold">0</span>
+    </div>
+    <div class="inline-flex border-2 border-white bg-cosmos p-0.5">
+      <button type="button" data-comment-sort="top" class="comment-sort-btn px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase bg-cosmic text-void cursor-pointer">
+        Top
+      </button>
+      <button type="button" data-comment-sort="newest" class="comment-sort-btn px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase text-slate-400 cursor-pointer">
+        Newest
+      </button>
+    </div>
+  </div>
+
+  <div id="comments-list" class="p-4 sm:p-6 space-y-3.5 bg-void/70">
+    <p class="text-xs font-mono text-slate-400">Loading transmissions...</p>
+  </div>
+
+  <form id="comment-form" class="p-4 sm:p-5 border-t-4 border-white bg-nebula space-y-2.5">
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        id="comment-author"
+        type="text"
+        maxlength="32"
+        placeholder="Your codename (optional)"
+        class="w-full sm:w-64 px-2.5 py-1.5 bg-void border-2 border-white text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cosmic"
+      />
+      <span class="text-[11px] font-mono text-solar font-bold">Per-artwork thread</span>
+    </div>
+    <div class="flex gap-2">
+      <input
+        id="comment-body"
+        type="text"
+        maxlength="300"
+        required
+        placeholder="Drop a comment on this piece..."
+        class="flex-1 min-w-0 px-3 py-2 bg-void border-2 border-white text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cosmic"
+      />
+      <button
+        id="comment-submit"
+        type="submit"
+        class="p5-btn px-4 py-2 bg-cosmic text-void border-2 border-white font-p5 tracking-wider text-sm uppercase hover:bg-white hover:text-void shrink-0 cursor-pointer disabled:opacity-50"
+      >
+        POST
+      </button>
+    </div>
+    <p id="comment-error" class="text-xs font-mono text-solar hidden"></p>
+  </form>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById("art-comments-root");
+    if (!root) return;
+
+    const artworkId = root.dataset.artworkId || "unknown";
+    const voteKey = `teuria:art-votes:v1:${artworkId}`;
+    const fallbackKey = `teuria:art-social:v1:${artworkId}`;
+
+    let useLocalFallback = false;
+    let sortMode = "top";
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    const userVotes = loadJson(voteKey, { art: 0, comments: {} });
+    const state = {
+      votes: { up: 0, down: 0 },
+      comments: []
+    };
+
+    const upBtn = document.getElementById("art-upvote-btn");
+    const downBtn = document.getElementById("art-downvote-btn");
+    const scoreEl = document.getElementById("art-vote-score");
+    const countEl = document.getElementById("comment-count");
+    const listEl = document.getElementById("comments-list");
+    const form = document.getElementById("comment-form");
+    const authorInput = document.getElementById("comment-author");
+    const bodyInput = document.getElementById("comment-body");
+    const submitBtn = document.getElementById("comment-submit");
+    const errEl = document.getElementById("comment-error");
+    const sortBtns = root.querySelectorAll(".comment-sort-btn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        errEl.classList.add("hidden");
+        errEl.textContent = "";
+        return;
+      }
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    }
+
+    function applyLocalDelta(target, prev, next) {
+      if (prev === 1) target.up = Math.max(0, target.up - 1);
+      if (prev === -1) target.down = Math.max(0, target.down - 1);
+      if (next === 1) target.up += 1;
+      if (next === -1) target.down += 1;
+    }
+
+    function saveFallback() {
+      if (!useLocalFallback) return;
+      saveJson(fallbackKey, {
+        artworkId,
+        votes: state.votes,
+        comments: state.comments
+      });
+    }
+
+    function renderArtVotes() {
+      if (!upBtn || !downBtn || !scoreEl) return;
+      const score = state.votes.up - state.votes.down;
+      scoreEl.textContent = String(score);
+
+      upBtn.className =
+        userVotes.art === 1
+          ? "px-3.5 py-1.5 border-2 border-white bg-solar text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer"
+          : "px-3.5 py-1.5 border-2 border-white bg-cosmos text-white hover:bg-solar hover:text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer transition-colors";
+
+      downBtn.className =
+        userVotes.art === -1
+          ? "px-3.5 py-1.5 border-2 border-white bg-cosmic text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer"
+          : "px-3.5 py-1.5 border-2 border-white bg-cosmos text-white hover:bg-cosmic hover:text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer transition-colors";
+    }
+
+    function renderComments() {
+      countEl.textContent = String(state.comments.length);
+      if (state.comments.length === 0) {
+        listEl.innerHTML = `
+          <div class="border-2 border-dashed border-white bg-void p-5 text-center space-y-1">
+            <div class="font-p5 text-lg tracking-wider text-cosmic-hover uppercase">NO TRANSMISSIONS YET</div>
+            <p class="text-xs font-mono text-slate-400">Be the first to drop a comment on this piece below.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...state.comments].sort((a, b) => {
+        if (sortMode === "top") {
+          const diff = (b.up - b.down) - (a.up - a.down);
+          if (diff !== 0) return diff;
+        }
+        return b.createdAt - a.createdAt;
+      });
+
+      listEl.innerHTML = sorted
+        .map((c) => {
+          const score = c.up - c.down;
+          const uv = userVotes.comments[c.id] || 0;
+          const upClass =
+            uv === 1
+              ? "bg-solar text-void border-white"
+              : "bg-void text-white border-white hover:bg-solar hover:text-void";
+          const downClass =
+            uv === -1
+              ? "bg-cosmic text-void border-white"
+              : "bg-void text-white border-white hover:bg-cosmic hover:text-void";
+          const dateStr = new Date(c.createdAt).toISOString().slice(0, 10);
+
+          return `
+            <div class="p5-bubble p-3 ml-2 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="bg-white text-void font-mono font-extrabold px-2 py-0.5 -skew-x-12">${escapeHtml(c.author)}</span>
+                <span class="font-mono text-[10px] text-slate-400">${dateStr}</span>
+              </div>
+              <p class="text-sm text-white leading-snug break-words">${escapeHtml(c.body)}</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button type="button" data-cid="${c.id}" data-dir="1" class="c-vote px-2 py-0.5 border font-mono text-[11px] font-extrabold transition-colors cursor-pointer ${upClass}" aria-label="Upvote comment">▲</button>
+                <span class="px-2 py-0.5 bg-void border border-white font-mono text-xs font-extrabold ${score > 0 ? "text-solar" : score < 0 ? "text-cosmic-hover" : "text-white"}">${score}</span>
+                <button type="button" data-cid="${c.id}" data-dir="-1" class="c-vote px-2 py-0.5 border font-mono text-[11px] font-extrabold transition-colors cursor-pointer ${downClass}" aria-label="Downvote comment">▼</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".c-vote").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.getAttribute("data-cid");
+          const dir = Number(btn.getAttribute("data-dir"));
+          if (cid) handleCommentVote(cid, dir);
+        });
+      });
+    }
+
+    async function handleArtVote(dir) {
+      const prev = userVotes.art || 0;
+      const next = prev === dir ? 0 : dir;
+      userVotes.art = next;
+      applyLocalDelta(state.votes, prev, next);
+      saveJson(voteKey, userVotes);
+      renderArtVotes();
+
+      if (useLocalFallback) {
+        saveFallback();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/art-comments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: "artwork", id: artworkId, prevVote: prev, nextVote: next })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          state.votes.up = data.up;
+          state.votes.down = data.down;
+          renderArtVotes();
+        }
+      } catch {}
+    }
+
+    async function handleCommentVote(cid, dir) {
+      const target = state.comments.find((x) => x.id === cid);
+      if (!target) return;
+
+      const prev = userVotes.comments[cid] || 0;
+      const next = prev === dir ? 0 : dir;
+      userVotes.comments[cid] = next;
+      applyLocalDelta(target, prev, next);
+      saveJson(voteKey, userVotes);
+      renderComments();
+
+      if (useLocalFallback) {
+        saveFallback();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/art-comments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: "comment", id: cid, prevVote: prev, nextVote: next })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          target.up = data.up;
+          target.down = data.down;
+          renderComments();
+        }
+      } catch {}
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`/api/art-comments?artworkId=${encodeURIComponent(artworkId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          state.votes = data.votes || { up: 0, down: 0 };
+          state.comments = Array.isArray(data.comments) ? data.comments : [];
+          renderArtVotes();
+          renderComments();
+          return;
+        }
+      } catch {}
+
+      useLocalFallback = true;
+      const local = loadJson(fallbackKey, { votes: { up: 0, down: 0 }, comments: [] });
+      state.votes = local.votes || { up: 0, down: 0 };
+      state.comments = Array.isArray(local.comments) ? local.comments : [];
+      renderArtVotes();
+      renderComments();
+    }
+
+    if (upBtn) upBtn.addEventListener("click", () => handleArtVote(1));
+    if (downBtn) downBtn.addEventListener("click", () => handleArtVote(-1));
+
+    sortBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sortMode = btn.getAttribute("data-comment-sort") || "top";
+        sortBtns.forEach((b) => {
+          const active = b.getAttribute("data-comment-sort") === sortMode;
+          b.className = active
+            ? "comment-sort-btn px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase bg-cosmic text-void cursor-pointer"
+            : "comment-sort-btn px-2 py-0.5 font-mono text-[11px] font-extrabold uppercase text-slate-400 cursor-pointer";
+        });
+        renderComments();
+      });
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = (bodyInput.value || "").trim();
+      const author = (authorInput.value || "").trim() || "Phantom";
+      if (!body) {
+        showError("Write a comment before posting.");
+        return;
+      }
+      showError("");
+
+      if (useLocalFallback) {
+        state.comments.unshift({
+          id: "c-" + Date.now().toString(36),
+          artworkId,
+          author: author.slice(0, 32),
+          body: body.slice(0, 300),
+          createdAt: Date.now(),
+          up: 0,
+          down: 0
+        });
+        saveFallback();
+        bodyInput.value = "";
+        renderComments();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch("/api/art-comments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ artworkId, author, body })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Failed to post comment.");
+          return;
+        }
+        state.comments.unshift(data.comment);
+        bodyInput.value = "";
+        renderComments();
+      } catch {
+        showError("Network error while posting comment.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadData();
+  })();
+</script>

@@ -1,27 +1,33 @@
 ---
+import CosmosCanvas from '../components/CosmosCanvas.astro';
 import Footer from '../components/Footer/Footer.astro';
 import GlobalStyleLayout from './GlobalStyleLayout.astro';
 import NavLayout from './NavLayout.astro';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content="A Teuria's portfolio contains all of games and collection of arts that been made." />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Teuria — Devlogs & Blogs" href="/subscribe/posts/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet" />
     <meta name="generator" content={Astro.generator} />
-    <title>Teuria Website</title>
-    <slot name="head"/>
+    <title>TEURIA // PHANTOM COSMOS PORTFOLIO</title>
+    <slot name="head" />
   </head>
-  <GlobalStyleLayout/>
-  <body>
-    <NavLayout/>
-    <div class="min-h-screen">
+  <GlobalStyleLayout />
+  <body class="bg-void text-white min-h-screen flex flex-col relative selection:bg-cosmic selection:text-void">
+    <CosmosCanvas />
+    <NavLayout />
+    <main class="flex-1 relative z-10 pt-16">
       <slot />
-    </div>
-    <Footer/>
-    <slot name="after"/>
+    </main>
+    <Footer />
+    <slot name="after" />
   </body>
 </html>

@@ -1,4 +1,5 @@
 ---
+import CosmosCanvas from "../components/CosmosCanvas.astro";
 import Footer from "../components/Footer/Footer.astro";
 import GlobalStyleLayout from "./GlobalStyleLayout.astro";
 import MetaImage from "../components/MetaImage.astro";
@@ -14,43 +15,36 @@ const prop = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={prop.content} />
-    <meta name="og:title" content={`${prop.title}`} />
+    <meta name="og:title" content={prop.title} />
     <meta name="og:description" content={prop.content} />
-    <MetaImage src={prop.imageSrc} source="og"/>
+    <MetaImage src={prop.imageSrc} source="og" />
+    <meta name="theme-color" content="#29c5ff" />
+    <meta name="twitter:title" content={prop.title} />
+    <meta name="twitter:description" content={prop.content} />
+    <MetaImage src={prop.imageSrc} source="twitter" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet" />
     <meta name="generator" content={Astro.generator} />
-    <title>{`${prop.title}`}</title>
+    <title>{prop.title} — TEURIA ARTS</title>
     <slot name="head" />
   </head>
 
   <GlobalStyleLayout />
 
-  <body>
-    <meta name="theme_color" content="#01f1fe" />
-    <meta name="twitter:title" content={prop.title} />
-    <meta name="twitter:description" content={prop.content} />
-    <MetaImage src={prop.imageSrc} source="twitter"/>
-    <meta name="twitter:card" content="summary_large_image" />
-    <NavLayout/>
-
-    <!-- <div class="bg-midnight-blue py-4">
-      <a
-        href="/arts"
-        class="text-white px-4 mx-auto font-bold duration-300 cursor-pointer hover:text-cyan-400 flex gap-4 items-center"
-      >
-        <Icon class="w-8 h-8" name="ph:arrow-left-light" />
-        <p>Artworks</p>
-      </a>
-    </div> -->
-    <div class="min-h-screen font-sans mt-10">
+  <body class="bg-void text-white min-h-screen flex flex-col relative selection:bg-cosmic selection:text-void">
+    <CosmosCanvas />
+    <NavLayout />
+    <main class="flex-1 relative z-10 pt-16 font-sans">
       <slot />
-    </div>
-
+    </main>
     <Footer />
   </body>
 </html>

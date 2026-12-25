@@ -3,21 +3,68 @@ import Layout from "../../layouts/Layout.astro";
 import BlogPost from "../../components/Blog/BlogPost.astro";
 import For from "../../components/ControlFlow/For.astro";
 import { getPosts } from "../../utils/posts";
+import { Icon } from "astro-icon/components";
 
 const posts = await getPosts();
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags ?? []))].sort();
 ---
 
 <Layout>
-  <main class="flex-auto">
-    <ul class="text-white bg-gray-800 px-4 py-8 max-w-7xl mx-auto space-y-12 list-none">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-white">
+    <div class="pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="inline-block bg-gold text-void border-2 border-void font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-blue">
+          <span class="skew-x-12 inline-block">DEV LOGS // TRANSMISSIONS</span>
+        </span>
+        <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading-orange">
+          BLOGS
+        </h1>
+      </div>
+
+      <a
+        href="/subscribe/posts/rss.xml"
+        class="p5-btn inline-flex items-center gap-2 px-4 py-2 bg-void border-2 border-white text-gold hover:bg-gold hover:text-void font-mono text-xs font-extrabold uppercase -skew-x-12 shrink-0"
+      >
+        <span class="skew-x-12 inline-flex items-center gap-1.5">
+          <Icon name="ph:rss-bold" class="w-4 h-4" />
+          RSS Feed
+        </span>
+      </a>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/posts"
+        class="px-3.5 py-1 font-mono text-xs uppercase font-extrabold border-2 border-white bg-cosmic text-void -skew-x-12"
+      >
+        <span class="inline-block skew-x-12">#all</span>
+      </a>
+      {allTags.map((tag) => (
+        <a
+          href={`/posts/tags/${tag}`}
+          class="px-3.5 py-1 font-mono text-xs uppercase font-extrabold border-2 border-white bg-void text-slate-200 hover:bg-white hover:text-void -skew-x-12 transition-colors"
+        >
+          <span class="inline-block skew-x-12">#{tag}</span>
+        </a>
+      ))}
+    </div>
+
+    <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 list-none">
       <For of={posts}>
-        {(x, i) => 
+        {(x, i) => (
           <li>
-            <BlogPost tags={x.data.tags} shouldLazy={i > 1} image={x.data.image} 
-              date={x.data.date} title={x.data.title} description={x.data.description} url={x.slug}/>
+            <BlogPost
+              tags={x.data.tags}
+              shouldLazy={i > 2}
+              image={x.data.image}
+              date={x.data.date}
+              title={x.data.title}
+              description={x.data.description}
+              url={x.id.replace(/\.mdx?$/, "")}
+            />
           </li>
-        }
+        )}
       </For>
     </ul>
-  </main>
+  </div>
 </Layout>

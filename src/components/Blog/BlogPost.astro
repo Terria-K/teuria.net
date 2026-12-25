@@ -1,47 +1,70 @@
 ---
-import { Image } from "astro:assets"; import placeholderImage from "../../assets/blogs/placeholder.webp";
+import { Image } from "astro:assets";
+import placeholderImage from "../../assets/blogs/placeholder.webp";
 import Tag from "./Tag.astro";
 import FormattedDate from "../FormattedDate.astro";
 
 interface Props {
-    title: string,
-    description: string,
-    date: Date,
-    url: string,
-    image: ImageMetadata,
-    tags: string[] | undefined,
-    shouldLazy: boolean
+  title: string;
+  description: string;
+  date: Date;
+  url: string;
+  image: ImageMetadata;
+  tags: string[] | undefined;
+  shouldLazy: boolean;
 }
 
 const prop = Astro.props;
 ---
-<div class="w-full rounded-lg p-4 lg:grid-cols-2 items-center grid group">
-  <a href={`/posts/${prop.url}`}>
+
+<article class="bg-cosmos border-2 border-white hover:border-cosmic transition-colors flex flex-col h-full p5-shadow-black hover:shadow-[6px_6px_0_#29c5ff]">
+  <a href={`/posts/${prop.url}`} class="block w-full text-left overflow-hidden border-b-2 border-white bg-void group">
     {
-      (prop.image
-        ? <Image class="rounded-2xl object-cover" alt={`blog-post-${prop.title}`} src={prop.image} loading={prop.shouldLazy ? "lazy" : "eager"}/>
-        : <Image class="rounded-2xl object-cover" alt={`blog-post-${prop.title}`} src={placeholderImage}
-          width="1024" height="640" loading={prop.shouldLazy ? "lazy" : "eager"}/>
+      prop.image ? (
+        <Image
+          class="w-full h-44 object-cover block group-hover:scale-[1.03] transition-transform duration-300"
+          alt={`blog-post-${prop.title}`}
+          src={prop.image}
+          loading={prop.shouldLazy ? "lazy" : "eager"}
+        />
+      ) : (
+        <Image
+          class="w-full h-44 object-cover block"
+          alt={`blog-post-${prop.title}`}
+          src={placeholderImage}
+          width="1024"
+          height="640"
+          loading={prop.shouldLazy ? "lazy" : "eager"}
+        />
       )
     }
   </a>
 
-  <div class="w-full rounded-r-xl max-md:rounded-xl p-3 flex flex-col gap-1">
-    <div class="flex gap-2">
-      {
-        prop.tags 
-          ? prop.tags.sort().map(x => 
-              <Tag tag={x}/>
-          )  
-          : null
-      }
+  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between font-mono text-[11px] font-bold">
+        <span class="text-gold"><FormattedDate date={prop.date} /></span>
+        <span class="text-cosmic-hover uppercase">Devlog</span>
+      </div>
+      <a
+        href={`/posts/${prop.url}`}
+        class="block font-p5 text-xl tracking-wide text-white hover:text-cosmic uppercase leading-snug transition-colors"
+      >
+        {prop.title}
+      </a>
+      <p class="text-xs text-slate-300 leading-relaxed">{prop.description}</p>
     </div>
 
-    <h2 class="font-bold text-gray-400">
-      <FormattedDate date={prop.date}/>
-    </h2>
-
-    <a href={`/posts/${prop.url}`} class="text-4xl md:text-2xl lg:text-3xl xl:text-4xl mt-2">{prop.title}</a>
-    <p class="text-xl md:text-base lg:text-lg mt-4">{prop.description}</p>
+    <div class="pt-3 border-t-2 border-starline flex items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1">
+        {prop.tags && prop.tags.sort().map((x) => <Tag tag={x} />)}
+      </div>
+      <a
+        href={`/posts/${prop.url}`}
+        class="bg-cosmic text-void px-2.5 py-1 text-xs font-mono font-extrabold uppercase hover:bg-white shrink-0 transition-colors"
+      >
+        Read Post →
+      </a>
+    </div>
   </div>
-</div>
+</article>

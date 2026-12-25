@@ -3,52 +3,87 @@ export const prerender = true;
 
 import Layout from "../../../layouts/Layout.astro";
 import BlogPost from "../../../components/Blog/BlogPost.astro";
-import { Icon } from "astro-icon/components";
 import For from "../../../components/ControlFlow/For.astro";
 import { getPosts } from "../../../utils/posts";
 
 export async function getStaticPaths() {
   const allPosts = await getPosts();
-
-  const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags).filter(x => x).flat())];
+  const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags).filter((x) => x).flat())];
 
   return uniqueTags.map((slug) => {
-    const filteredPosts = allPosts.filter((post) => { 
-      if (!post.data.tags)
-        return false;
-      if (!slug)
-        return false;
+    const filteredPosts = allPosts.filter((post) => {
+      if (!post.data.tags || !slug) return false;
       return post.data.tags.includes(slug);
     });
     return {
       params: { slug },
-      props: { posts: filteredPosts.reverse().sort((x, y) => new Date(y.data.date).valueOf() + new Date(x.data.date).valueOf()) }
-    }
+      props: {
+        posts: filteredPosts.sort((x, y) => new Date(y.data.date).valueOf() - new Date(x.data.date).valueOf()),
+        allTags: uniqueTags.filter(Boolean).sort()
+      }
+    };
   });
 }
 
 const { slug: tag } = Astro.params;
-const { posts } = Astro.props;
+const { posts, allTags } = Astro.props;
 ---
 
 <Layout>
-  <main class="flex-auto">
-
-    <ul class="text-white bg-gray-800 px-4 py-8 max-w-[80rem] mx-auto space-y-12 list-none">
-      <div class="py-4">
-        <a href="/posts" class="max-w-[80rem] px-4 mx-auto font-bold duration-300 cursor-pointer hover:text-cyan-400 flex gap-4 items-center text-white">
-          <Icon class="w-8 h-8" name="ph:arrow-left-light"/>
-          <p>{tag?.toUpperCase()}</p>
-        </a>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-white">
+    <div class="border-b-4 border-gold pb-5 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="inline-block bg-gold text-void border-2 border-void font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-blue">
+          <span class="skew-x-12 inline-block">TAG FILTER</span>
+        </span>
+        <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading-orange">
+          #{tag?.toUpperCase()}
+        </h1>
       </div>
+
+      <a
+        href="/posts"
+        class="p5-btn px-4 py-2 bg-void border-2 border-white text-white hover:bg-cosmic hover:text-void font-mono text-xs font-extrabold uppercase -skew-x-12"
+      >
+        <span class="inline-block skew-x-12">← All Posts</span>
+      </a>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/posts"
+        class="px-3.5 py-1 font-mono text-xs uppercase font-extrabold border-2 border-white bg-void text-slate-200 hover:bg-white hover:text-void -skew-x-12"
+      >
+        <span class="inline-block skew-x-12">#all</span>
+      </a>
+      {allTags.map((t) => (
+        <a
+          href={`/posts/tags/${t}`}
+          class={`px-3.5 py-1 font-mono text-xs uppercase font-extrabold border-2 border-white -skew-x-12 transition-colors ${
+            t === tag ? "bg-cosmic text-void" : "bg-void text-slate-200 hover:bg-white hover:text-void"
+          }`}
+        >
+          <span class="inline-block skew-x-12">#{t}</span>
+        </a>
+      ))}
+    </div>
+
+    <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 list-none">
       <For of={posts}>
         {(x, i) => (
           <li>
-          <BlogPost tags={x.data.tags} shouldLazy={i > 1} image={x.data.image} 
-            date={x.data.date} title={x.data.title} description={x.data.description} url={x.slug}/>
+            <BlogPost
+              tags={x.data.tags}
+              shouldLazy={i > 2}
+              image={x.data.image}
+              date={x.data.date}
+              title={x.data.title}
+              description={x.data.description}
+              url={x.id.replace(/\.mdx?$/, "")}
+            />
           </li>
         )}
       </For>
     </ul>
-  </main>
+  </div>
 </Layout>

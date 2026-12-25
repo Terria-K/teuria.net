@@ -8,7 +8,7 @@ export default defineConfig({
     image: {
         service: passthroughImageService()
     },
-    site: "https://teuria.com",
+    site: "https://teuria.net",
     vite: {
         plugins: [
             tailwind() as any

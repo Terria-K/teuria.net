@@ -1,15 +1,14 @@
 ---
 interface Props {
-    tag: string
+  tag: string;
 }
 
-const prop = Astro.props;
+const { tag } = Astro.props;
 ---
 
-<div class="flex flex-row gap-2 text-sm font-sans">
-  <div class="flex">
-    <a class="hover:bg-midnight-light duration-300 bg-slate-500 px-2 py-1 rounded-full" href={`/posts/tags/${prop.tag}`}>
-      #{prop.tag}
-    </a>
-  </div>
-</div>
+<a
+  href={`/posts/tags/${tag}`}
+  class="px-2 py-0.5 bg-void border border-starline hover:border-solar font-mono text-[11px] font-bold text-solar transition-colors"
+>
+  #{tag}
+</a>

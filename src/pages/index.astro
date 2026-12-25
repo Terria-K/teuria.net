@@ -3,66 +3,154 @@ import Skills from '../components/Skills/Skills.astro';
 import Layout from '../layouts/Layout.astro';
 import Art from '../components/Arts/Art.astro';
 import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { globImage } from '../utils/image';
+import { getCollection } from 'astro:content';
 
 import dear_albireo from "../assets/webp_arts/2024/12-31-2024|Dear_Albireo.png.webp";
 import MetaImage from '../components/MetaImage.astro';
-import Button from '../components/Button/Button.astro';
+
+const allArts = await globImage(import.meta.glob("/src/assets/webp_arts/**/*.webp"));
+const projects = await getCollection("projects");
 ---
 
 <Layout>
-  <meta property="og:title" content="Teuria Website" slot="head"/>
-  <MetaImage slot="head" source="og" src={dear_albireo}/>
-  <meta property="og:description" content="This is Teuria's website for showcasing their arts, website, and developed games. It will also contain work in progress or preview stuff.
-          There are also blogs that will be posted in the blog here." slot="head"/>
+  <meta property="og:title" content="TEURIA // PHANTOM COSMOS PORTFOLIO" slot="head" />
+  <MetaImage slot="head" source="og" src={dear_albireo} />
+  <meta
+    property="og:description"
+    content="Cosmic landscape & pixel-art illustrator, C# systems programmer, and indie game modder."
+    slot="head"
+  />
 
-  <section class="w-full text-white">
-    <article class="relative h-screen bg-black/20">
-      <div class="w-full h-full absolute object-cover inset-0 z-[-1]">
-        <Image class="w-full h-full object-cover select-none" src={dear_albireo} alt="banner" draggable="false" loading="eager"/>
-      </div>
+  <section class="relative border-b-4 border-white overflow-hidden bg-void/45">
+    <div class="p5-hero-slash" aria-hidden="true"></div>
 
-      <div class="flex mx-auto max-w-384 h-full items-center justify-center md:justify-start">
-        <div class="grid gap-6 px-4">
-          <p class="text-center font-deca font-extrabold text-2xl md:text-5xl">
-            Welcome, I am Teuria!
-          </p>
-          <div class="grid gap-4">
-            <p class="text-center md:text-start font-sans text-lg md:text-xl font-bold">
-              Contains Artworks, Website, and Games. Blogs as well.
+    <svg class="spin-star absolute -left-24 -top-24 w-72 h-72 text-cosmic/20 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon fill="currentColor" points="50,0 60,38 100,50 60,62 50,100 40,62 0,50 40,38" />
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-6 min-w-0">
+
+
+          <div class="space-y-3">
+            <h1 class="font-p5 text-5xl sm:text-6xl lg:text-7xl tracking-wide leading-[1.08] uppercase space-y-2" aria-label="Welcome, I am Teuria!">
+              <span class="block" data-p5-ransom="hero">WELCOME,</span>
+              <span class="block" data-p5-ransom="hero-orange">I AM TEURIA!</span>
+            </h1>
+            <p class="bg-void/95 pl-4 py-2 text-slate-200 text-sm sm:text-base max-w-xl leading-relaxed font-medium">
+              Cosmic landscape &amp; pixel-art illustrator, C# systems programmer, and indie game modder. Stealing the spotlight with artworks, custom mods, web apps, software, and dev logs.
             </p>
-            <div class="flex flex-col md:flex-row items-center gap-1">
-              <Button theme="primary" href="/commission">
-                Commission
-              </Button>
-              <Button theme="line" href="#about-me">
-                About Me
-              </Button>
+          </div>
+
+          <div class="space-y-3 pt-1 mb-10">
+            <div class="flex flex-wrap items-center gap-4">
+              <a
+                href="/commission"
+                class="p5-btn px-6 py-3 bg-cosmic text-void font-p5 uppercase tracking-widest text-lg border-2 border-white p5-shadow-black -skew-x-12 inline-flex items-center gap-2"
+              >
+                <span class="skew-x-12 inline-flex items-center gap-2">
+                  <Icon name="griddy-icons:loyalty-card-alt-filled" class="w-4 h-4 text-void" />
+                  <span>Send Commission</span>
+                </span>
+              </a>
+              <a
+                href="/arts"
+                class="p5-btn px-6 py-3 bg-white text-void font-p5 uppercase tracking-widest text-lg border-2 border-void p5-shadow-orange -skew-x-12 inline-flex items-center gap-2 hover:bg-solar hover:text-white"
+              >
+                <span class="skew-x-12 inline-flex items-center gap-2">
+                  <Icon name="ph:image-bold" class="w-4 h-4" />
+                  <span>Browse Arts</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-3 max-w-lg">
+            <div class="bg-void border-2 border-white px-3 py-2 p5-shadow-blue -skew-x-6">
+              <div class="skew-x-6">
+                <div class="font-mono text-[10px] text-cosmic-hover font-bold uppercase">ARTS</div>
+                <div class="font-p5 text-2xl text-white">{allArts.length}</div>
+              </div>
+            </div>
+            <div class="bg-void border-2 border-white px-3 py-2 p5-shadow-orange -skew-x-6">
+              <div class="skew-x-6">
+                <div class="font-mono text-[10px] text-solar font-bold uppercase">PROJECTS</div>
+                <div class="font-p5 text-2xl text-white">{projects.length}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-w-0">
+          <div class="relative bg-void border-4 border-white p-2.5 p5-shadow-black lg:rotate-1 hover:rotate-0 transition-transform duration-200">
+            <div class="flex items-center justify-between px-2.5 py-1.5 bg-cosmic text-void mb-2 -skew-x-6">
+              <span class="skew-x-6 font-mono text-[11px] font-extrabold uppercase tracking-wider">★ FEATURED // 2024-12-31</span>
+              <span class="skew-x-6 font-p5 tracking-wider text-sm">DEAR ALBIREO</span>
+            </div>
+            <a href="/arts/2024/Dear Albireo" class="block w-full text-left group relative overflow-hidden bg-void border-2 border-white">
+              <Image
+                src={dear_albireo}
+                alt="Dear Albireo by Teuria"
+                loading="eager"
+                class="w-full h-auto max-w-full object-cover aspect-video group-hover:scale-[1.03] transition-transform duration-300"
+              />
+              <div class="absolute bottom-3 right-3 bg-void border-2 border-white px-3 py-1.5 font-p5 text-sm text-white uppercase tracking-wider p5-shadow-blue -skew-x-12 flex items-center gap-1.5 group-hover:bg-cosmic group-hover:text-void transition-colors">
+                <span class="skew-x-12 inline-flex items-center gap-1.5">
+                  <Icon name="ph:arrows-out-simple-bold" class="w-3.5 h-3.5 text-gold group-hover:text-void" />
+                  <span>INSPECT &amp; COMMENT</span>
+                </span>
+              </div>
+            </a>
+            <div class="flex items-center justify-between px-2 pt-2.5 text-xs font-mono gap-2">
+              <span class="text-slate-200 truncate">"The binary stars that cannot be apart."</span>
+              <span class="bg-white text-void font-extrabold px-2 py-0.5 uppercase shrink-0">LANDSCAPE</span>
             </div>
           </div>
         </div>
       </div>
-    </article>
+    </div>
   </section>
 
-  <header class="mx-auto max-w-384 px-5 lg:px-10 space-y-4 pb-4 mt-20">
-    <span class="grid lg:grid-cols-2">
-      <section class="text-white" id="about-me">
-        <div class="p-4 flex gap-4 flex-col items-center md:items-start">
-          <div class="z-10">
-            <a href="#about-me" class="font-bold text-3xl">About Me</a>
-          </div>
-          <article>
-            <p class="text-xl font-sans text-center md:text-left">Hello, I am Teuria! also known as Terria. I am second year college student, and
-            I make arts and games whenever I feel like it.
-            I am known as a C# programmer, and has huge project such as FortRise, a mod loader for TowerFall.
-            I also have a lot of experiences in arts and I do had a lot of them. 
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <Skills/>
-    </span>
-    <Art/>
-  </header>
+  <div id="about-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-14 scroll-mt-20">
+    <Skills />
+    <Art totalCount={allArts.length} />
+  </div>
 </Layout>
+
+<style>
+  .p5-hero-slash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .p5-hero-slash::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    right: -8%;
+    width: 56%;
+    height: 150%;
+    background: #ff7100;
+    transform: skewX(-16deg);
+    opacity: 0.92;
+    border-left: 8px solid #ffffff;
+  }
+
+  @media (max-width: 1023px) {
+    .p5-hero-slash::before {
+      width: 120%;
+      height: 44%;
+      top: auto;
+      bottom: -8%;
+      right: -10%;
+      transform: skewY(-6deg);
+      border-left: none;
+      border-top: 6px solid #ffffff;
+    }
+  }
+</style>

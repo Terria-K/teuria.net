@@ -1,25 +1,155 @@
 ---
-import SkillsIcon from "./SkillsIcon.astro"
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import terria from "../../assets/Terria.png";
 ---
 
-<div class="w-full text-white p-4 gap-4 grid">
-  <p class="font-bold text-3xl select-none text-center md:text-end">Skills and Experiences</p>
-  <div>
-    <div class="p-4 justify-center md:justify-end max-md:max-h-[340px] overflow-auto no-scrollbar flex-wrap flex gap-3">
-      <SkillsIcon name="C#" iconName="cs"/>
-      <SkillsIcon name="Dotnet" iconName="dotnet"/>
-      <SkillsIcon name="Zig" iconName="zig-dark"/>
-      <SkillsIcon name="HTML" iconName="html"/>
-      <SkillsIcon name="CSS" iconName="css"/>
-      <SkillsIcon name="TypeScript" iconName="typescript"/>
-      <SkillsIcon name="React" iconName="react-dark"/>
-      <SkillsIcon name="Svelte" iconName="svelte"/>
-      <SkillsIcon name="Astro" iconName="astro"/>
-      <SkillsIcon name="Tailwind CSS" iconName="tailwindcss-dark"/>
-      <SkillsIcon name="Neovim" iconName="neovim-dark"/>
-      <SkillsIcon name="Lua" iconName="lua-dark"/>
-      <SkillsIcon name="Java" iconName="java-dark"/>
-      <SkillsIcon name="Godot" iconName="godot-dark"/>
+<section id="skills" class="grid lg:grid-cols-12 gap-7 items-stretch scroll-mt-20">
+  <div class="lg:col-span-5 bg-cosmos border-4 border-white p-6 p5-shadow-blue flex flex-col justify-between relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-28 h-28 bg-cosmic rotate-45 pointer-events-none"></div>
+    <div class="space-y-4 relative z-10">
+      <div class="flex items-center gap-4">
+        <div class="p-1 bg-white -rotate-3 p5-shadow-black shrink-0">
+          <Image src={terria} alt="Terria Avatar" class="w-16 h-16 bg-void object-cover" />
+        </div>
+        <div>
+          <h2 class="font-p5 text-3xl sm:text-4xl text-white uppercase tracking-wide mt-2" data-p5-ransom="heading">
+            ABOUT TEURIA
+          </h2>
+        </div>
+      </div>
+
+      <p class="text-slate-200 leading-relaxed text-sm sm:text-base">
+        Hello, I am <strong class="bg-cosmic text-void px-1 font-extrabold">Teuria</strong>, also known as <strong class="text-solar">Terria</strong>. I'm a college student who builds games, tools, and cosmic illustrations whenever inspiration hits.
+      </p>
+      <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+        Known as a <strong class="text-white">C# programmer</strong> behind <strong class="text-gold">FortRise</strong> (mod loader &amp; API for TowerFall Ascension) and <strong class="text-solar">Starcourse Dock</strong> with years of drawing landscape art.
+      </p>
     </div>
   </div>
-</div>
+
+  <div class="lg:col-span-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="font-p5 text-3xl sm:text-4xl text-white uppercase tracking-wide mt-2" data-p5-ransom="heading-orange">
+          SKILL CARDS
+        </h2>
+      </div>
+    </div>
+
+    <div id="skill-cards-grid" class="grid sm:grid-cols-2 gap-5 flex-1">
+      <article class="bg-cosmos border-4 border-white p-5 p5-shadow-blue flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="bg-cosmic text-void border-2 border-white font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 -skew-x-12 inline-block">
+              <span class="skew-x-12 inline-block">XVII // THE STAR — ART</span>
+            </span>
+            <span class="font-p5 text-gold text-lg tracking-wider">RANK MAX</span>
+          </div>
+          <h3 class="font-p5 text-2xl text-white uppercase tracking-wide mb-8">ART &amp; VISUALS</h3>
+
+
+          <div class="space-y-2.5 mb-4">
+            <div>
+              <div class="flex justify-between text-xs font-mono font-bold mb-1">
+                <span class="text-white uppercase">Landscape Art</span>
+                <span class="text-gold">PRIMARY</span>
+              </div>
+              <div class="h-3 bg-void border-2 border-white -skew-x-12 overflow-hidden">
+                <div class="h-full bg-cosmic w-[95%]"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono font-bold mb-1">
+                <span class="text-white uppercase">Lighting &amp; Mood</span>
+                <span class="text-gold">HIGH</span>
+              </div>
+              <div class="h-3 bg-void border-2 border-white -skew-x-12 overflow-hidden">
+                <div class="h-full bg-gold w-[90%]"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono font-bold mb-1">
+                <span class="text-white uppercase">Pixel Art &amp; Sprites</span>
+                <span class="text-solar">1:1 GRID</span>
+              </div>
+              <div class="h-3 bg-void border-2 border-white -skew-x-12 overflow-hidden">
+                <div class="h-full bg-solar w-[86%]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 bg-void border border-white text-[11px] font-mono font-bold text-white">Krita</span>
+            <span class="px-2 py-0.5 bg-void border border-white text-[11px] font-mono font-bold text-white">Aseprite</span>
+            <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Digital Painting</span>
+            <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Wallpapers</span>
+            <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Game BGs</span>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t-2 border-starline flex items-center justify-between">
+          <a href="/arts" class="text-xs font-mono font-extrabold uppercase text-gold hover:underline inline-flex items-center gap-1">
+            Gallery
+          </a>
+          <a href="/commission?category=Art" class="p5-btn px-3 py-1 bg-cosmic border-2 border-white text-[11px] font-mono font-extrabold uppercase text-void hover:bg-white">
+            Send Commission
+          </a>
+        </div>
+      </article>
+
+      <article class="bg-cosmos border-4 border-white p-5 p5-shadow-orange flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="bg-solar text-void border-2 border-void font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 -skew-x-12 inline-block">
+              <span class="skew-x-12 inline-block">I // MAGICIAN — CODE</span>
+            </span>
+            <span class="font-p5 text-solar text-lg tracking-wider">RANK MAX</span>
+          </div>
+          <h3 class="font-p5 text-2xl text-white uppercase tracking-wide mb-8">PROGRAMMING &amp; MODS</h3>
+
+
+          <div class="space-y-3 mb-4">
+            <div>
+              <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-cosmic-hover mb-1.5">
+                Systems, Games &amp; Modding
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 bg-white text-void border border-void text-[11px] font-mono font-extrabold">C#</span>
+                <span class="px-2 py-0.5 bg-white text-void border border-void text-[11px] font-mono font-extrabold">.NET 10</span>
+                <span class="px-2 py-0.5 bg-void border border-solar text-[11px] font-mono font-bold text-solar">Zig</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Godot</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Lua</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">MonoMod</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Harmony</span>
+              </div>
+            </div>
+            <div>
+              <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-solar mb-1.5">
+                Web &amp; Tooling
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 bg-void border border-white text-[11px] font-mono font-bold text-white">TypeScript</span>
+                <span class="px-2 py-0.5 bg-void border border-white text-[11px] font-mono font-bold text-white">Astro</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Svelte</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">React</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Tailwind CSS</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">HTML / CSS</span>
+                <span class="px-2 py-0.5 bg-void border border-starline text-[11px] font-mono text-slate-200">Neovim</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t-2 border-starline flex items-center justify-between">
+          <a href="/projects" class="text-xs font-mono font-extrabold uppercase text-solar hover:underline inline-flex items-center gap-1">
+            Projects
+          </a>
+          <a href="/commission?category=Software" class="p5-btn px-3 py-1 bg-solar border-2 border-void text-[11px] font-mono font-extrabold uppercase text-void hover:bg-white">
+            Hire Me
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

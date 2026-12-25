@@ -7,62 +7,128 @@ import '../tailwind.css';
 ---
 
 <style is:global>
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #05070f;
+    color: #ffffff;
+  }
 
-html {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, "Roboto Slab Variable", "Fira Sans", 'Open Sans', 'Helvetica Neue', sans-serif;
-  scroll-behavior: smooth;
-  color-scheme: dark;
-}
+  body {
+    background-color: #05070f;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-body {
-  background: linear-gradient(176deg, #12181b 50%, #202737 100%);
-  min-height: 100vh;
-  background-attachment: fixed;
-}
+  code {
+    font-family: var(--font-mono);
+  }
 
-code {
-  font-family:
-    Menlo,
-    Monaco,
-    Lucida Console,
-    Liberation Mono,
-    DejaVu Sans Mono,
-    Bitstream Vera Sans Mono,
-    Courier New,
-    monospace;
-}
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
+  input[type="number"] {
+    appearance: textfield;
+  }
 
-/* Firefox */
-input[type=number] {
-  appearance: textfield;
-}
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
 
-/* width */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  ::-webkit-scrollbar-track {
+    background: #05070f;
+  }
 
-/* Track */
-::-webkit-scrollbar-track {
-  background: var(--color-midnight);
-}
+  ::-webkit-scrollbar-thumb {
+    background: #29c5ff;
+    border: 2px solid #05070f;
+  }
 
-/* Handle */
-::-webkit-scrollbar-thumb {
-  background: var(--color-midnight-light);
-  border-radius: 5px;
-}
-
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-midnight-lighter);
-}
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ffffff;
+  }
 </style>
+
+<script is:inline>
+  (() => {
+    const fonts = ['"Anton", sans-serif', '"Playfair Display", "Roboto Slab Variable", serif', '"Lexend Deca", sans-serif'];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyP5RansomText() {
+      document.querySelectorAll("[data-p5-ransom]").forEach((el, elIdx) => {
+        if (el.dataset.p5Built === "1") return;
+        const mode = el.dataset.p5Ransom || "heading";
+        const rawText = (el.textContent || "").trim();
+        if (!rawText) return;
+
+        el.setAttribute("aria-label", rawText);
+        const words = rawText.split(/\s+/);
+        const isNav = mode === "nav";
+        const isOrange = mode === "hero-orange" || mode === "heading-orange";
+
+        const html = words
+          .map((word, wIdx) => {
+            const chars = Array.from(word);
+            const invertIndices = new Set();
+
+            if (chars.length >= 3) {
+              invertIndices.add(Math.min(chars.length - 2, Math.max(1, Math.floor(chars.length * 0.45))));
+            } else if (chars.length > 0 && !isNav) {
+              invertIndices.add(0);
+            }
+            if (!isNav && chars.length >= 9) {
+              invertIndices.add(Math.min(chars.length - 2, Math.floor(chars.length * 0.78)));
+            }
+
+            const accentIdx = mode === "hero-orange" && word.toUpperCase().includes("TEURIA") ? 0 : -1;
+            const wordRot = isNav ? 0 : (elIdx + wIdx) % 2 === 0 ? -1.8 : 1.4;
+
+            const lettersHtml = chars
+              .map((ch, cIdx) => {
+                const seed = elIdx * 31 + wIdx * 17 + cIdx * 13 + ch.charCodeAt(0);
+                const rot = ((seed % 15) - 7) * (isNav ? 0.65 : 1.15);
+                const dy = (((seed * 7) % 9) - 4) * (isNav ? 0.45 : 0.95);
+                const sc = isNav ? 1 : 0.93 + (seed % 5) * 0.045;
+                const ff = fonts[seed % fonts.length];
+
+                let cls = "p5-r-char";
+                if (cIdx === accentIdx) cls += " p5-r-accent";
+                else if (invertIndices.has(cIdx)) cls += " p5-r-invert";
+
+                return `<span class="${cls}" style="--rot:${rot.toFixed(1)}deg;--dy:${dy.toFixed(1)}px;--sc:${sc.toFixed(2)};--ff:${ff}">${escapeHtml(ch)}</span>`;
+              })
+              .join("");
+
+            const wordCls = isNav
+              ? "p5-r-word p5-r-word-nav"
+              : isOrange
+                ? "p5-r-word p5-r-word-orange"
+                : "p5-r-word";
+            return `<span class="${wordCls}" style="--word-rot:${wordRot}deg">${lettersHtml}</span>`;
+          })
+          .join(" ");
+
+        el.innerHTML = `<span class="p5-ransom-wrap">${html}</span>`;
+        el.dataset.p5Built = "1";
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyP5RansomText);
+    } else {
+      applyP5RansomText();
+    }
+  })();
+</script>

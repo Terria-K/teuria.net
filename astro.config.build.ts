@@ -9,7 +9,7 @@ export default defineConfig({
     image: {
         service: sharpImageService()
     },
-    site: "https://teuria.com",
+    site: "https://teuria.net",
     vite: {
         plugins: [
             tailwind() as any
@@ -22,11 +22,7 @@ export default defineConfig({
         }
     },
     adapter: cloudflare({
-        imageService: "custom",
-        platformProxy: {
-            enabled: true,
-            configPath: "wrangler.toml"
-        }
+        imageService: "custom"
     }),
     markdown: {
         shikiConfig: {

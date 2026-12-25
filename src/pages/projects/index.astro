@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-
 import GamesPost from '../../components/Games/GamesPost.astro';
 import { getCollection } from 'astro:content';
 import For from '../../components/ControlFlow/For.astro';
@@ -9,13 +8,28 @@ const projects = await getCollection("projects");
 ---
 
 <Layout>
-  <div class="mx-auto max-w-200 text-white py-12 space-y-4">
-    <ul class="grid md:gap-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-white">
+    <div class="pb-5">
+      <span class="inline-block bg-solar text-void border-2 border-void font-mono text-xs font-extrabold uppercase px-3 py-0.5 -skew-x-12 mb-2 p5-shadow-blue">
+        <span class="skew-x-12 inline-block">PROJECTS // MODS &amp; TOOLS</span>
+      </span>
+      <h1 class="font-p5 text-4xl sm:text-5xl text-white uppercase tracking-wide" data-p5-ransom="heading">
+        PROJECTS
+      </h1>
+    </div>
+
+    <ul class="grid md:grid-cols-2 gap-7">
       <For of={projects}>
-        {x => <GamesPost name={x.data.title} description={x.data.description} image={x.data.image} slug={x.slug} date={x.data.date}/>}
+        {(x) => (
+          <GamesPost
+            name={x.data.title}
+            description={x.data.description}
+            image={x.data.image}
+            slug={x.id.replace(/\.mdx?$/, "")}
+            date={x.data.date}
+          />
+        )}
       </For>
     </ul>
   </div>
 </Layout>
-
-

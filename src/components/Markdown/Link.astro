@@ -2,4 +2,11 @@
 const props = Astro.props;
 ---
 
-<a {...props} target={!props.samePage ? "_blank" : undefined} class="text-cyan-500 underline"><slot/></a>
+<a
+  {...props}
+  target={!props.samePage ? "_blank" : undefined}
+  rel={!props.samePage ? "noopener noreferrer" : undefined}
+  class="text-cosmic underline decoration-2 underline-offset-2 hover:text-gold font-medium"
+>
+  <slot />
+</a>

@@ -6,17 +6,17 @@ interface Props extends MasonryProps {}
 
 const { items, gap, columns } = Astro.props;
 
-const groups = Array.from({ length: columns }, (_, i) => items.filter((_, index) => index % columns === i));
+const groups = Array.from({ length: columns }, (_, i) =>
+  items.filter((_, index) => index % columns === i)
+);
 ---
 
-<section class="flex overflow-x-auto" style={`gap: ${gap}px`}>
+<section class="flex w-full items-start" style={`gap: ${gap}px`}>
   <For of={groups}>
     {(column) => (
-      <div class="flex flex-col" style={`gap: ${gap}px`}>
+      <div class="flex flex-col flex-1 min-w-0" style={`gap: ${gap}px`}>
         <For of={column}>
-          {(item) => (
-            <item.type {...item.props}/>
-          )}
+          {(item) => <item.type {...item.props} />}
         </For>
       </div>
     )}

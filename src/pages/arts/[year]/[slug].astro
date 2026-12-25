@@ -3,47 +3,37 @@ export const prerender = true;
 
 import Link from "../../../components/Markdown/Link.astro";
 import Header from "../../../components/Markdown/Header.astro";
-import fs from "path";
 import ArtPreviewLayout from "../../../layouts/ArtPreviewLayout.astro";
 import FormattedDate from "../../../components/FormattedDate.astro";
+import ArtComments from "../../../components/Arts/ArtComments.astro";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
-import { globImage } from "../../../utils/image";
+import { getCollection, render } from "astro:content";
+import { globImage, parseArtworkMeta } from "../../../utils/image";
 
 export async function getStaticPaths() {
   const pictures: ImageMetadata[] = await globImage(import.meta.glob("/src/assets/webp_arts/**/*.webp"));
   const arts = await getCollection("artworks");
 
-  let artworkMds: Record<string, (typeof arts)[0]> = {};
+  const artworkMds: Record<string, (typeof arts)[0]> = {};
   arts.forEach((x) => {
-    artworkMds[x.slug] = x;
+    artworkMds[x.id.replace(/\.mdx?$/, "").toLowerCase()] = x;
   });
 
   const paths = [];
 
-  for (let picture of pictures) {
-    const baseName = fs.basename(picture.src);
-    const dateName = baseName.split(".")[0];
-    let name = dateName.substring(11).replaceAll("_", " ");
-    const date = new Date(dateName.substring(0, 10));
-    const year = baseName.split("-")[2].substring(0, 4);
+  for (const picture of pictures) {
+    const meta = parseArtworkMeta(picture.src);
+    let name = meta.artworkName;
+    const { date, year, id } = meta;
 
-    let id = year + "/" + dateName.substring(11).toLowerCase();
-
-    let content: (typeof arts)[0]["render"] | undefined;
+    let entry: (typeof arts)[0] | undefined;
     let description = "";
 
     const mds = artworkMds[id];
     if (mds !== undefined) {
-      if (mds.data.name) {
-        name = mds.data.name;
-      }
-
-      if (mds.data.description) {
-        description = mds.data.description;
-      }
-
-      content = mds.render;
+      if (mds.data.name) name = mds.data.name;
+      if (mds.data.description) description = mds.data.description;
+      entry = mds;
     }
 
     paths.push({
@@ -53,10 +43,11 @@ export async function getStaticPaths() {
         name,
         date,
         works: name,
-        content: content,
+        entry,
         description,
         year,
-      },
+        artworkId: id
+      }
     });
   }
 
@@ -64,27 +55,135 @@ export async function getStaticPaths() {
 }
 
 export const components = { a: Link, h1: Header };
-const { picture, name, date, content, description } = Astro.props;
-
-const Content = (content ? await content() : undefined)?.Content;
+const { picture, name, date, entry, description, year, artworkId } = Astro.props;
+const Content = entry ? (await render(entry)).Content : undefined;
 ---
 
-<ArtPreviewLayout title={name} content={description} imageSrc={picture}>
-  <div class="flex w-full justify-center items-center">
-    <div
-      class="grid gap-6 md:grid-cols-2 px-8 md:px-20 max-h-full max-w-full py-8 rounded-md"
-    >
-      <div class="max-w-228">
-        <Image src={picture} alt={name} loading="eager" />
+<ArtPreviewLayout title={name} content={description || `${name} by Teuria`} imageSrc={picture}>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div class="bg-cosmos border-4 border-white p5-shadow-blue">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 bg-cosmic border-b-4 border-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href={`/arts/${year}`}
+            class="bg-void text-white border-2 border-white font-mono text-xs font-extrabold px-2.5 py-0.5 -skew-x-12 shrink-0 hover:bg-white hover:text-void transition-colors"
+          >
+            <span class="inline-block skew-x-12">{year}</span>
+          </a>
+          <h1 class="font-p5 text-xl sm:text-2xl text-void uppercase tracking-wider truncate">
+            {name}
+          </h1>
+        </div>
+
+        <a
+          href="/arts"
+          class="px-3 py-1.5 bg-void border-2 border-white hover:bg-white hover:text-void text-xs font-mono font-bold text-white shrink-0 transition-colors"
+        >
+          ← Gallery
+        </a>
       </div>
-      <div class="text-white">
-        <p class="md:mt-10 font-bold text-2xl lg:text-3xl">{name}</p>
-        <p class="text-gray-400 text-2xl lg:text-lg">
-          <FormattedDate {date} />
-        </p>
-        <p class="py-4 text-gray-300 text-2xl lg:text-lg">{description}</p>
-        {Content ? <Content {components} /> : null}
+
+      <div class="bg-void p-4 sm:p-6 space-y-4">
+        <div class="relative flex items-center justify-center bg-cosmos border-2 border-starline p-2 sm:p-4 min-h-[320px] sm:min-h-[480px]">
+          <Image
+            id="art-preview-img"
+            src={picture}
+            alt={name}
+            loading="eager"
+            class="max-w-full max-h-[80vh] w-auto h-auto object-contain cursor-zoom-in"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-starline">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="art-upvote-btn"
+              class="px-3.5 py-1.5 border-2 border-white bg-cosmos text-white hover:bg-solar hover:text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer transition-colors"
+            >
+              <span class="skew-x-6">▲ Upvote</span>
+            </button>
+            <span
+              id="art-vote-score"
+              class="px-3.5 py-1.5 bg-cosmos border-2 border-white font-p5 text-lg text-white min-w-[52px] text-center"
+            >
+              0
+            </span>
+            <button
+              type="button"
+              id="art-downvote-btn"
+              class="px-3.5 py-1.5 border-2 border-white bg-cosmos text-white hover:bg-cosmic hover:text-void font-mono text-xs font-extrabold uppercase inline-flex items-center gap-1.5 -skew-x-6 cursor-pointer transition-colors"
+            >
+              <span class="skew-x-6">▼ Downvote</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs text-slate-400">
+              <FormattedDate {date} />
+            </span>
+            <button
+              type="button"
+              id="art-zoom-btn"
+              class="px-3 py-1.5 bg-cosmos border-2 border-solar hover:bg-solar hover:text-void font-mono text-xs font-bold text-solar cursor-pointer transition-colors"
+            >
+              Zoom
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 border-t-4 border-white bg-nebula space-y-2.5">
+        <span class="inline-block bg-white text-void font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 -skew-x-12">
+          ARTIST INTEL
+        </span>
+        {description && <p class="text-base text-white font-bold">{description}</p>}
+        {Content ? (
+          <div class="text-sm text-slate-300 leading-relaxed space-y-2 max-w-4xl">
+            <Content {components} />
+          </div>
+        ) : (
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Original artwork from Teuria's {year} archive.
+          </p>
+        )}
       </div>
     </div>
+
+    <div class="bg-cosmos border-4 border-white p5-shadow-orange">
+      <ArtComments artworkId={artworkId} artworkName={name} />
+    </div>
   </div>
+
+  <div
+    id="zoom-overlay"
+    class="fixed inset-0 z-50 hidden bg-void/95 flex items-center justify-center p-4 cursor-zoom-out"
+  >
+    <img id="zoom-img" src="" alt={name} class="max-w-full max-h-[92vh] object-contain border-4 border-white p5-shadow-blue" />
+    <span class="fixed bottom-5 bg-cosmic border-2 border-white px-4 py-1.5 font-p5 tracking-wider text-sm text-void uppercase -skew-x-12">
+      Click anywhere or press ESC to exit zoom
+    </span>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const img = document.getElementById("art-preview-img");
+      const zoomBtn = document.getElementById("art-zoom-btn");
+      const overlay = document.getElementById("zoom-overlay");
+      const zoomImg = document.getElementById("zoom-img");
+      if (!img || !overlay || !zoomImg) return;
+
+      const openZoom = () => {
+        zoomImg.src = img.currentSrc || img.src;
+        overlay.classList.remove("hidden");
+      };
+
+      img.addEventListener("click", openZoom);
+      if (zoomBtn) zoomBtn.addEventListener("click", openZoom);
+      overlay.addEventListener("click", () => overlay.classList.add("hidden"));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") overlay.classList.add("hidden");
+      });
+    })();
+  </script>
 </ArtPreviewLayout>

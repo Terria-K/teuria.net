@@ -5,33 +5,34 @@ import If from "../ControlFlow/If.astro";
 import Button from "../Button/Button.astro";
 
 interface Props {
-  title: string,
-  url: string,
-  icon: string,
-  hasDerivedPages?: boolean
+  title: string;
+  url: string;
+  icon: string;
+  hasDerivedPages?: boolean;
 }
-
 
 const props = Astro.props;
 ---
 
-<div class="bg-midnight-light px-4 mx-auto flex flex-col rounded-xl">
-  <div class="grid md:grid-cols-2 justify-center items-center text-center">
-    <div class="flex justify-center">
-      <Icon class="w-40 h-auto" name={props.icon}/>
+<div class="p5-card-blue p-5 flex flex-col gap-4">
+  <div class="grid md:grid-cols-[120px_1fr] gap-4 items-center">
+    <div class="flex justify-center bg-nebula border-2 border-starline p-4 -skew-x-6">
+      <Icon class="w-16 h-16 text-cosmic skew-x-6" name={props.icon} />
     </div>
-    <div class="flex flex-col mx-4 my-2">
-      <h2 class="font-bold text-xl md:text-2xl">{props.title}</h2>
-      <p class="text-sm md:text-lg"><slot name="description"/></p>
-      <Button theme="secondary" href={props.url}>
-        Visit
-      </Button>
+    <div class="flex flex-col gap-2 text-center md:text-left">
+      <h2 class="font-deca font-black text-xl md:text-2xl uppercase tracking-wide text-white">{props.title}</h2>
+      <p class="text-sm md:text-base text-slate-300"><slot name="description" /></p>
+      <div class="pt-1">
+        <Button theme="primary" href={props.url}>
+          Visit
+        </Button>
+      </div>
     </div>
   </div>
 
   <If when={props.hasDerivedPages}>
     <Accordion title="Show derived pages">
-      <slot/>
+      <slot />
     </Accordion>
   </If>
 </div>

@@ -1,10 +1,14 @@
 ---
-const props = Astro.props;
+import { Icon } from "astro-icon/components";
 
+const { id: _id, ...props } = Astro.props;
 const slot = await Astro.slots.render('default');
 const slotID = slot.toLowerCase().replaceAll(" ", "_");
 ---
 
-<a href={"#" + slotID}>
-    <h1 id={slotID} {...props} class="font-bold text-3xl py-2"><span class="text-gray-600 text-opacity-75">#</span> <slot/></h1>
+<a href={"#" + slotID} class="group mt-8 mb-3 flex items-center">
+  <Icon class="w-8 h-8 text-cosmic opacity-40" name="ph:link-simple" />
+  <h1 id={slotID} {...props} class="font-p5 text-2xl sm:text-3xl tracking-wide uppercase text-white pl-3 group-hover:text-cosmic transition-colors">
+    <slot />
+  </h1>
 </a>

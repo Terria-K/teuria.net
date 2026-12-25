@@ -4,12 +4,17 @@ interface Props {
   currentYear: string;
 }
 
-const prop = Astro.props;
+const { year, currentYear } = Astro.props;
+const isActive = year === +currentYear;
 ---
 
-<a href=`/arts/${prop.year}` class="w-full">
-  <button
-    class={`w-full cursor-pointer hover:bg-midnight-light duration-300 py-4 font-bold text-3xl ${prop.year === +prop.currentYear ? "bg-midnight-light" : ""}`}
-    >{prop.year}</button
-  >
+<a
+  href={`/arts/${year}`}
+  class={`px-4 py-1.5 font-p5 tracking-wider text-sm uppercase border-2 border-white -skew-x-12 transition-colors ${
+    isActive
+      ? "bg-cosmic text-void"
+      : "bg-void text-white hover:bg-white hover:text-void"
+  }`}
+>
+  <span class="inline-block skew-x-12">{year}</span>
 </a>

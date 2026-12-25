@@ -1,11 +1,19 @@
 ---
 interface Props {
-  link: string
+  link: string;
+  active?: boolean;
 }
 
-const { link } = Astro.props;
+const { link, active = false } = Astro.props;
 ---
 
-<a class="item flex justify-center min-w-16 hover:text-cyan-400 duration-300 p-4" href={link}>
-  <button class="font-bold select-none"><slot/></button>
+<a
+  href={link}
+  class={`block w-full text-left px-4 py-2 font-p5 tracking-wider uppercase text-lg border-2 border-white transition-colors ${
+    active
+      ? "bg-cosmic text-void"
+      : "bg-cosmos text-white hover:bg-white hover:text-void"
+  }`}
+>
+  <slot />
 </a>

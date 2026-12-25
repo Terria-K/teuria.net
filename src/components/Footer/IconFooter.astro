@@ -1,14 +1,20 @@
 ---
-import { Icon } from "astro-icon/components"
+import { Icon } from "astro-icon/components";
 
 interface Props {
-    icon: string,
-    link: string
+  icon: string;
+  link: string;
 }
 
 const prop = Astro.props;
 ---
 
-<a href={prop.link} target="_blank" aria-label={prop.icon}>
-  <Icon class="w-8 h-8 py-1 md:py-0" name=`simple-icons:${prop.icon}`/>
+<a
+  href={prop.link}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={prop.icon}
+  class="bg-nebula border-2 border-starline p-2 -skew-x-12 text-white hover:bg-cosmic hover:text-black hover:border-white shadow-[3px_3px_0_#000000] transition-colors"
+>
+  <Icon class="w-6 h-6 skew-x-12" name={`simple-icons:${prop.icon}`} />
 </a>

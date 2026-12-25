@@ -1,34 +1,57 @@
 ---
-import fs from 'path';
-import { globImage } from "../../utils/image";
+import { globImage, parseArtworkMeta } from "../../utils/image";
 import Masonry from "../Masonry/Masonry.astro";
 import type { Item } from "../Masonry/Masonry";
 import MasonryItemArt from "./MasonryItemArt.astro";
 
-const pictures: ImageMetadata[] = (await globImage(import.meta.glob("/src/assets/webp_arts/**/*.webp"))).reverse().slice(0, 8);
+interface Props {
+  totalCount?: number;
+}
+
+const { totalCount = 88 } = Astro.props;
+
+const pictures: ImageMetadata[] = (
+  await globImage(import.meta.glob("/src/assets/webp_arts/**/*.webp"))
+)
+  .reverse()
+  .slice(0, 8);
 
 const masonry = pictures.map((x, i) => {
-  const loadType = i > 11 ? "lazy" : "eager";
-  const baseName = fs.basename(x.src);
-  const artworkName = baseName
-    .split(".")[0]
-    .substring(11)
-    .replaceAll("_", " ");
-  const year = baseName.split("-")[2].substring(0, 4)
+  const loadType = i > 7 ? "lazy" : "eager";
+  const { artworkName, year } = parseArtworkMeta(x.src);
 
   return {
     type: MasonryItemArt,
-    props: { src: x, loadType, artworkName, year } 
+    props: { src: x, loadType, artworkName, year }
   } satisfies Item<any>;
 });
 ---
 
-<div class="w-full text-white p-4 gap-4 flex flex-col">
-  <p class="font-bold text-3xl select-none text-center md:text-start">Artworks</p>
-    <span class="md:hidden">
-      <Masonry items={masonry} gap={5} columns={2}/>
-    </span>
-    <span class="hidden md:block">
-      <Masonry items={masonry} gap={5} columns={4}/>
-    </span>
-</div>
+<section class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b-4 border-cosmic pb-3">
+    <div>
+      <h2 class="font-p5 text-3xl sm:text-4xl text-white uppercase tracking-wide mt-2" data-p5-ransom="heading">
+        FEATURED ARTWORKS
+      </h2>
+    </div>
+
+    <a
+      href="/arts"
+      class="p5-btn px-4 py-2 bg-white text-void border-2 border-void font-p5 tracking-wider text-sm uppercase p5-shadow-blue -skew-x-12 inline-flex items-center gap-1.5 hover:bg-cosmic hover:text-void"
+    >
+      <span class="skew-x-12 inline-flex items-center gap-1.5">
+        <span>ALL {totalCount} ARTWORKS ↗</span>
+      </span>
+    </a>
+  </div>
+
+  <div class="sm:hidden">
+    <Masonry items={masonry} gap={14} columns={2} />
+  </div>
+  <div class="hidden sm:block lg:hidden">
+    <Masonry items={masonry} gap={16} columns={3} />
+  </div>
+  <div class="hidden lg:block">
+    <Masonry items={masonry} gap={20} columns={4} />
+  </div>
+</section>
